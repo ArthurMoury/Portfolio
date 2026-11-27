@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // The glass corners also define the aperture for the HTML profile behind the display.
-export function mountMonitor(host, anchor, about, readProgress) {
+export function mountMonitor(host, anchor, about, playback, subtitle) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.5 : 2));
   renderer.setClearColor(0x0b0d10, 0);
@@ -40,7 +40,47 @@ export function mountMonitor(host, anchor, about, readProgress) {
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(glassWidth,glassHeight),glass);
   panel.position.set(0,glassY,glassZ);
   monitor.add(panel);
-  part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
+  // Paint once at display resolution. Only the plane changes during the power cycle.
+  const face = document.createElement('canvas');
+  face.width=1440; face.height=810;
+  const ink=face.getContext('2d');
+  const faceMap=new THREE.CanvasTexture(face);
+  faceMap.colorSpace=THREE.SRGBColorSpace;
+  const signalMaterial=new THREE.MeshBasicMaterial({map:faceMap,transparent:true,depthWrite:false});
+  const signal=new THREE.Mesh(new THREE.PlaneGeometry(glassWidth,glassHeight),signalMaterial);
+  signal.position.copy(panel.position);
+  signal.position.z+=.002;
+  monitor.add(signal);
+  let compactFace;
+  function paintDisplay() {
+    compactFace=host.clientWidth<700;
+    const rows=compactFace?40:76;
+    ink.fillStyle='#101214';
+    ink.fillRect(0,0,face.width,face.height);
+    const fade=ink.createLinearGradient(555,100,1440,660);
+    fade.addColorStop(0,'#202328');fade.addColorStop(.52,'#aeb3b9');fade.addColorStop(1,'#34363d');
+    ink.strokeStyle=fade;
+    ink.lineWidth=compactFace?3:1.8;
+    for(let row=0;row<rows;row++) {
+      ink.beginPath();
+      const v=row/(rows-1);
+      for(let col=0;col<=145;col++){
+        const u=col/145;
+        const x=550+u*1050+55*Math.sin(v*4);
+        const envelope=Math.sin(u*Math.PI);
+        const y=365+v*342+120*Math.cos(u*5.6+v*3.4)*envelope-225*envelope*envelope*Math.sin(6*u-3.8*v);
+        if(col===0)ink.moveTo(x,y);else ink.lineTo(x,y);
+      }
+      ink.stroke();
+    }
+    ink.fillStyle='#efefed';ink.font='450 145px Sora';ink.textBaseline='alphabetic';
+    ink.letterSpacing='-7px';
+    ink.fillText('Arthur',90,346);ink.fillText('Moury.',90,494);
+    ink.letterSpacing='0px';ink.fillStyle='#bbc0c5';ink.font=compactFace?'450 58px Hanken':'450 34px Hanken';
+    ink.fillText(subtitle,99,592);
+    faceMap.needsUpdate=true;
+  }
+  const led=part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
   part(.45,1.34,.28,0,-1.58,-.24,aluminum,.07).rotation.x = -.12;
   part(1.68,.09,1.0,0,-2.22,-.06,aluminum,.043);
   scene.add(new THREE.HemisphereLight(0xffffff,0x34363d,1.9));
@@ -60,12 +100,19 @@ export function mountMonitor(host, anchor, about, readProgress) {
   let disposed = false;
   function draw() {
     if (disposed || !width || document.hidden) return;
-    const progress = readProgress();
+    const progress=playback.scroll;
+    const off=THREE.MathUtils.smoothstep(progress,.08,.24);
+    const entry=playback.entry;
+    signal.scale.y=Math.max(.001,(1-off)*entry);
+    signal.scale.x=1-THREE.MathUtils.smoothstep(progress,.19,.245)*.96;
+    signalMaterial.opacity=1-THREE.MathUtils.smoothstep(progress,.19,.245);
+    signal.visible=progress<.245;
+    led.visible=signal.visible;
     const align = THREE.MathUtils.smoothstep(progress,0,.65);
-    const zoom = THREE.MathUtils.smootherstep(progress,.06,1);
-    monitor.rotation.set(.07*(1-align),-.34*(1-align),-.018*(1-align));
+    const zoom = THREE.MathUtils.smootherstep(progress,.265,1);
+    monitor.rotation.set(.07*(1-align),(-.22-.26*(1-entry))*(1-align),-.018*(1-align));
     monitor.position.set(startX*(1-align),startY*(1-align),0);
-    camera.position.z = THREE.MathUtils.lerp(distance,finish,zoom);
+    camera.position.z = THREE.MathUtils.lerp(distance*(1+.12*(1-entry)),finish,zoom);
     renderer.render(scene,camera);
     host.dataset.ready = 'true';
     if (progress > .15 && progress < .998) {
@@ -86,6 +133,7 @@ export function mountMonitor(host, anchor, about, readProgress) {
     width=host.clientWidth;
     height=host.clientHeight;
     if (!width || !height) return;
+    if(compactFace!==(width<700))paintDisplay();
     const stage=anchor.getBoundingClientRect(), bounds=host.getBoundingClientRect();
     const unit=Math.min(stage.width/5.85,stage.height/4.35);
     startX=(stage.left-bounds.left+stage.width/2-width/2)/unit;
@@ -102,13 +150,16 @@ export function mountMonitor(host, anchor, about, readProgress) {
   resize.observe(anchor);
   document.addEventListener('visibilitychange',draw);
   fit();
+  Promise.all([document.fonts.load('450 145px Sora'),document.fonts.load('450 34px Hanken')]).then(()=>{
+    if(!disposed){paintDisplay();draw();}
+  });
   return {draw, dispose() {
     disposed=true;
     resize.disconnect();
     document.removeEventListener('visibilitychange',draw);
     monitor.traverse(node=>node.geometry?.dispose());
-    for (const material of [aluminum,graphite,bezel,lamp,glass]) material.dispose();
-    texture.dispose();
+    for (const material of [aluminum,graphite,bezel,lamp,glass,signalMaterial]) material.dispose();
+    texture.dispose();faceMap.dispose();
     renderer.dispose();
     renderer.domElement.remove();
     delete host.dataset.ready;

@@ -302,12 +302,12 @@ export const chapters = [
     "context": "faculdade",
     "flow": ["Sopro", "BMP180", "Arduino", "Comando"],
     "story": "Ajudei a construir uma gaita adaptada. O sensor BMP180 mede a pressão do sopro e o Arduino a transforma em comando de jogo.",
-    "image": "/projects/gaita-prototipo.webp",
-    "caption": "Protótipo do Gaita Hero com quatro entradas de sopro",
+    "image": "/projects/gaita-hero.webp",
+    "caption": "Google Sites do Gaita Hero, projeto de acessibilidade motora",
     "fit": "contain",
     "background": "#1b233e",
     "stack": "Arduino, sensores de pressão BMP180, montagem eletrônica e prototipação física.",
-    "site": "https://sites.google.com/cesar.school/g3-acessibilidade-motora/status-report-2"
+    "site": "https://sites.google.com/cesar.school/g3-acessibilidade-motora/in%C3%ADcio"
   },
   {
     "id": "echo",
@@ -349,8 +349,8 @@ export const chapters = [
     "context": "trabalho",
     "flow": ["Configuração", "Resort 3D", "Estimativa"],
     "story": "Trabalho com automação e validação de software. No construtor de hotéis, cada configuração altera o resort 3D e a estimativa de investimento.",
-    "image": "/projects/roomi-scene.webp",
-    "caption": "Construtor de hotéis da Roomi",
+    "image": "/projects/roomi-wallpaper.webp",
+    "caption": "Roomi, desenvolvimento, IA e operação",
     "fit": "cover",
     "background": "#1c1c1a"
   },

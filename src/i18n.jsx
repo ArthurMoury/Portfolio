@@ -46,10 +46,12 @@ function updateDocument(){
 }
 updateDocument();
 export function setLanguage(next,{restart=true}={}){
- if(next!== 'pt'&&next!=='en'||next===language)return;
+ if((next!=='pt' && next!=='en') || (restart && next===language))return;
+ const changed=language!==next;
  language=next;
  try{localStorage.setItem('portfolio-language',next);}catch{}
  const url=new URL(location.href);url.searchParams.set('lang',next);if(restart)url.hash='';history.replaceState(null,'',url);
+ if(!changed)return;
  updateDocument();listeners.forEach(fn=>fn());
  if(restart)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:0,behavior:'instant'});document.getElementById(`language-${next}`)?.focus({preventScroll:true});}));
 }
