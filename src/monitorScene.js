@@ -99,22 +99,33 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
   let width, height, startX, startY, distance, finish;
   let disposed = false;
   function draw() {
-    if (disposed || !width || document.hidden) return;
+    if (disposed || !width || document.hidden || renderer.getContext().isContextLost()) return;
     const progress=playback.scroll;
     const off=THREE.MathUtils.smoothstep(progress,.08,.24);
     const entry=playback.entry;
-    signal.scale.y=Math.max(.001,(1-off)*entry);
+    const turn=playback.turn;
+    const wake=THREE.MathUtils.smoothstep(turn,.3,.76);
+    signal.scale.y=Math.max(.001,(1-off)*wake);
     signal.scale.x=1-THREE.MathUtils.smoothstep(progress,.19,.245)*.96;
-    signalMaterial.opacity=1-THREE.MathUtils.smoothstep(progress,.19,.245);
-    signal.visible=progress<.245;
+    signalMaterial.opacity=wake*(1-THREE.MathUtils.smoothstep(progress,.19,.245));
+    signal.visible=progress<.245 && wake>0;
     led.visible=signal.visible;
     const align = THREE.MathUtils.smoothstep(progress,0,.65);
     const zoom = THREE.MathUtils.smootherstep(progress,.265,1);
-    monitor.rotation.set(.07*(1-align),(-.22-.26*(1-entry))*(1-align),-.018*(1-align));
+    const orbit=(.25*turn+.28*Math.sin(Math.PI*turn))*(1-align);
+    monitor.rotation.set(.06*turn*(1-align),0,-.014*turn*(1-align));
+    const radius=THREE.MathUtils.lerp(distance*(1+.20*(1-entry)-.06*Math.sin(Math.PI*turn)),finish,zoom);
+    camera.position.set(Math.sin(orbit)*radius,((1-entry)*.08+.035*Math.sin(Math.PI*turn))*radius,Math.cos(orbit)*radius);
+    camera.lookAt(0,0,0);
     monitor.position.set(startX*(1-align),startY*(1-align),0);
-    camera.position.z = THREE.MathUtils.lerp(distance*(1+.12*(1-entry)),finish,zoom);
+
     renderer.render(scene,camera);
     host.dataset.ready = 'true';
+    if(turn<1){
+      point.copy(panel.position).applyMatrix4(monitor.matrixWorld).project(camera);
+      host.parentElement.style.setProperty('--glass-x',((point.x+1)*width/2)+'px');
+      host.parentElement.style.setProperty('--glass-y',((1-point.y)*height/2)+'px');
+    }
     if (progress > .15 && progress < .998) {
       const points = corners.map(corner=>{
         point.copy(corner).applyMatrix4(monitor.matrixWorld).project(camera);
@@ -149,18 +160,27 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
   resize.observe(host);
   resize.observe(anchor);
   document.addEventListener('visibilitychange',draw);
+  function showFallback() {
+    delete host.dataset.ready;
+    host.parentElement.style.removeProperty('--glass-x');
+    host.parentElement.style.removeProperty('--glass-y');
+  }
+  renderer.domElement.addEventListener('webglcontextlost',showFallback);
+  renderer.domElement.addEventListener('webglcontextrestored',draw);
   fit();
   Promise.all([document.fonts.load('450 145px Sora'),document.fonts.load('450 34px Hanken')]).then(()=>{
     if(!disposed){paintDisplay();draw();}
   });
-  return {draw, dispose() {
+  return {draw, setSubtitle(value){subtitle=value;paintDisplay();draw();}, dispose() {
     disposed=true;
     resize.disconnect();
     document.removeEventListener('visibilitychange',draw);
     monitor.traverse(node=>node.geometry?.dispose());
     for (const material of [aluminum,graphite,bezel,lamp,glass,signalMaterial]) material.dispose();
     texture.dispose();faceMap.dispose();
-    renderer.dispose();
+    renderer.domElement.removeEventListener('webglcontextlost',showFallback);
+    renderer.domElement.removeEventListener('webglcontextrestored',draw);
+    renderer.dispose();renderer.forceContextLoss();
     renderer.domElement.remove();
     delete host.dataset.ready;
   }};

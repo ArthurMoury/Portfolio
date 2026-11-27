@@ -1,72 +1,85 @@
 import { useLayoutEffect, useRef } from 'react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { localize, t } from './i18n';
+import { t } from './i18n';
+import LanguageIntro from './LanguageIntro';
 import s from './KineticHero.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function KineticHero({reduced}) {
-  const root=useRef(null), art=useRef(null), stage=useRef(null);
+export default function KineticHero({reduced,phase,onChoose,onFinish}) {
+  const root=useRef(null), art=useRef(null), stage=useRef(null), scene=useRef(null);
+  const playback=useRef({entry:0,turn:0,scroll:0});
+  const render=useRef(null);
   const subtitle=t('Software e automação');
+  const label=useRef(subtitle);
+
   useLayoutEffect(()=>{
-    if(reduced)return;
     const hero=root.current, about=hero.parentElement.querySelector('#sobre');
-    const actions=hero.querySelector('[data-hero-actions]');
-    const playback={entry:0,scroll:0};
-    let scene,disposed=false;
+    const state=playback.current;
+    let disposed=false;
     function draw() {
-      const {scroll}=playback;
+      const {entry,turn,scroll}=state;
       const profileOpacity=gsap.utils.clamp(0,1,(scroll-.52)/.25);
-      about.style.opacity=profileOpacity;
-      about.style.visibility=profileOpacity?'visible':'hidden';
-      about.inert=scroll<.76;
-      actions.inert=scroll>.23;
+      if(!reduced){
+        about.style.opacity=profileOpacity;
+        about.style.visibility=profileOpacity?'visible':'hidden';
+        about.inert=scroll<.76;
+      }
       hero.style.visibility=scroll>=.998?'hidden':'visible';
-      hero.style.setProperty('--actions-opacity',gsap.utils.clamp(0,1,1-scroll/.23));
+      hero.style.setProperty('--boot',entry);
+      hero.style.setProperty('--gate-opacity',gsap.utils.clamp(0,1,(entry-.15)/.65)*(1-gsap.utils.clamp(0,1,turn/.2)));
+      hero.style.setProperty('--signal',gsap.utils.clamp(0,1,(turn-.29)/.45));
+      hero.style.setProperty('--tilt',(-12*turn-15*Math.sin(Math.PI*turn))+'deg');
       hero.style.setProperty('--display-height',gsap.utils.clamp(0,1,(.24-scroll)/.16));
       hero.style.setProperty('--fallback-zoom',1+3*gsap.utils.clamp(0,1,(scroll-.265)/.735)**2);
-      scene?.draw();
+      scene.current?.draw();
     }
-    const flight=ScrollTrigger.create({
-      id:'opening-flight',trigger:hero.parentElement,start:'top top',
-      end:()=>'+='+Math.round(innerHeight*(innerWidth<900?1.12:1.4)),
-      pin:true,invalidateOnRefresh:true,refreshPriority:2,
-      onUpdate:self=>{playback.scroll=self.progress;draw();},
-      onRefresh:self=>{playback.scroll=self.progress;draw();},
-    });
-    playback.scroll=flight.progress;
-    const entry=gsap.timeline();
-    entry.to(playback,{entry:1,duration:1.12,ease:'power2.out',onUpdate:draw},0)
-      .fromTo(hero.querySelectorAll('[data-shutter]'),{scaleX:1},{scaleX:0,duration:.8,stagger:.055,ease:'power3.inOut'},0);
+    render.current=draw;
+    state.entry=reduced?1:0;
+    const entry=reduced?null:gsap.to(state,{entry:1,duration:1.15,ease:'power2.out',onUpdate:draw});
     draw();
-    import('./monitorScene').then(({mountMonitor})=>{
-      if(!disposed)scene=mountMonitor(art.current,stage.current,about,playback,subtitle);
-    }).catch(()=>{ /* A CSS monitor presents the same title without WebGL. */ });
+    if(!reduced)import('./monitorScene').then(({mountMonitor})=>{
+      if(!disposed)scene.current=mountMonitor(art.current,stage.current,about,state,label.current);
+    }).catch(()=>{ /* The same display remains usable in CSS. */ });
     return ()=>{
-      disposed=true;
-      flight.kill();entry.kill();scene?.dispose();
-      about.inert=false;actions.inert=false;
+      disposed=true;entry?.kill();scene.current?.dispose();scene.current=null;
+      about.inert=false;
       for(const key of ['opacity','visibility','clip-path'])about.style.removeProperty(key);
       about.firstElementChild.style.removeProperty('transform');
-      for(const key of ['visibility','--actions-opacity','--display-height','--fallback-zoom'])hero.style.removeProperty(key);
     };
-  },[reduced,subtitle]);
-  return localize(<section ref={root} id="inicio" className={s.hero} aria-labelledby="hero-title">
+  },[reduced]);
+  useLayoutEffect(()=>{
+    label.current=subtitle;
+    scene.current?.setSubtitle(subtitle);
+  },[subtitle]);
+  useLayoutEffect(()=>{
+    if(phase!=='turn')return;
+    const state=playback.current;
+    if(reduced){state.turn=1;render.current();onFinish();return;}
+    const move=gsap.to(state,{turn:1,duration:1.32,ease:'power2.inOut',onUpdate:()=>render.current(),onComplete:onFinish});
+    return ()=>move.kill();
+  },[phase,reduced,onFinish]);
+  useLayoutEffect(()=>{
+    if(reduced||phase!=='browse')return;
+    const changed=self=>{playback.current.scroll=self.progress;render.current();};
+    const flight=ScrollTrigger.create({
+      id:'opening-flight',trigger:root.current.parentElement,start:'top top',
+      end:()=>'+='+Math.round(innerHeight*(innerWidth<900?1.12:1.4)),
+      pin:true,invalidateOnRefresh:true,refreshPriority:2,onUpdate:changed,onRefresh:changed,
+    });
+    changed(flight);
+    return ()=>{flight.kill();playback.current.scroll=0;};
+  },[phase,reduced]);
+
+  return <section ref={root} id="inicio" className={s.hero} aria-labelledby={phase==='choose'?'language-title':'hero-title'}>
     <h1 id="hero-title" className={s.srOnly} tabIndex={-1}>Arthur Moury</h1>
     <p className={s.srOnly}>{subtitle}</p>
-    <div className={s.layout}>
-      <div ref={stage} className={s.stage} aria-hidden="true">
-        <div className={s.still}><div className={s.display}><strong>Arthur<br/>Moury.</strong><span>{subtitle}</span></div><i/><b/></div>
-      </div>
-      <div className={s.actions} data-hero-actions>
-        <a href="#sobre">Entrar <ArrowDown size={16}/></a>
-        <a href="#projetos">Ver projetos</a>
-        <a href="/Arthur-Moury-CV.pdf" target="_blank" rel="noopener noreferrer">Currículo <ArrowUpRight size={15}/></a>
-      </div>
+    <div ref={stage} className={s.stage}>
+      <div className={s.still} aria-hidden="true"><div className={s.display}><strong>Arthur<br/>Moury.</strong><span>{subtitle}</span></div><i/><b/></div>
     </div>
     <div ref={art} className={s.art} aria-hidden="true"/>
-    {!reduced&&<div className={s.shutters} aria-hidden="true">{[0,1,2,3,4].map(i=><i key={i} data-shutter/>)}</div>}
-  </section>);
+    {phase!=='browse'&&<div className={s.glass}><LanguageIntro onChoose={onChoose} disabled={phase!=='choose'}/></div>}
+    {!reduced&&phase==='choose'&&<div className={s.shutters} aria-hidden="true">{[0,1,2,3,4].map(i=><i key={i}/>)}</div>}
+  </section>;
 }

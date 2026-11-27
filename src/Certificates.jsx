@@ -6,7 +6,7 @@ import { certificates } from './data/certificates';
 import s from './Certificates.module.css';
 import CertificateMorph from './CertificateMorph';
 
-function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpen, paused }) {
+function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpen }) {
   const root = useRef(null), viewport = useRef(null), group = useRef(null);
   const length = useRef(0), visible = useRef(false), activeTab = useRef(!document.hidden);
   const drag = useRef(null), dragged = useRef(false);
@@ -25,7 +25,7 @@ function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpe
     return () => { observer.disconnect(); resize.disconnect(); document.removeEventListener('visibilitychange', visibility); };
   }, [reduced, x]);
   useAnimationFrame((_, delta) => {
-    if (!reduced && visible.current && activeTab.current && !paused && !focused && !modalOpen && !drag.current && root.current?.dataset.morphActive !== 'true' && root.current?.style.getPropertyValue('--morph-ink') !== '0') x.set(wrap(x.get() - Math.min(delta, 48) * (reverse ? -.03 : .033)));
+    if (!reduced && visible.current && activeTab.current && !focused && !modalOpen && !drag.current && root.current?.dataset.morphActive !== 'true' && root.current?.style.getPropertyValue('--morph-ink') !== '0') x.set(wrap(x.get() - Math.min(delta, 48) * (reverse ? -.03 : .033)));
   });
   const focus = (event, index) => {
     if (!event.target.matches(':focus-visible')) return;
@@ -72,11 +72,10 @@ const experienceTitles=/Claude|Agent Skills|AWS|incubação|expositor|oficina|RE
 const experiences=certificates.filter(c=>experienceTitles.test(c.title));
 const development=certificates.filter(c=>!experienceTitles.test(c.title));
 export default function Certificates({ reduced, onOpen, modalOpen }) {
-  const [paused,setPaused]=useState(false);
   return localize(<LazyMotion features={domAnimation}><section id="certificados" className={s.section} aria-labelledby="certificates-title" data-context="faculdade">
     <div className={s.handoff} data-career-cert-handoff aria-hidden="true"><span data-career-cert-mist/><span data-career-cert-glow/></div>
-    <div className={s.heading}><h2 id="certificates-title">Certificados</h2><div className={s.carouselTools}>{!reduced&&<button type="button" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'Continuar':'Pausar'}</button>}<a className={s.driveLink} href="https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk" target="_blank" rel="noreferrer noopener">Ver pasta no Drive</a></div></div>
-    <CertificateRow items={experiences} label="IA, nuvem e experiências" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen} paused={paused}/>
-    <CertificateRow items={development} reverse label="Programação e dados" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen} paused={paused}/>
+    <div className={s.heading}><h2 id="certificates-title">Certificados</h2><div className={s.carouselTools}><a className={s.driveLink} href="https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk" target="_blank" rel="noreferrer noopener">Ver pasta no Drive</a></div></div>
+    <CertificateRow items={experiences} label="IA, nuvem e experiências" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen}/>
+    <CertificateRow items={development} reverse label="Programação e dados" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen}/>
   </section></LazyMotion>);
 }

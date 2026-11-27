@@ -1,18 +1,16 @@
-.hero{background:#0b0d10;color:var(--light);display:grid;align-items:center;overflow:hidden;isolation:isolate}
+.hero{background:#0b0d10;color:var(--light);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.layout{width:100%;display:grid;justify-items:center;align-content:center;padding-top:clamp(45px,6svh,72px);gap:clamp(8px,2.4svh,26px)}
-.stage{width:min(94vw,1100px);height:min(68svh,760px);display:grid;place-items:center;position:relative}
-.actions{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:24px;opacity:var(--actions-opacity,1)}
-.actions a{min-height:46px;display:inline-flex;align-items:center;gap:10px;font-size:14px}
-.actions a:first-child{background:var(--light);color:var(--ink);border-radius:99px;padding:0 20px}
-.actions a:hover{text-decoration:underline;text-underline-offset:4px}
+.stage{width:min(96vw,1100px);height:min(76svh,760px);position:relative;container-type:size}
 .art,.shutters{position:absolute;inset:0;pointer-events:none}.art canvas{width:100%;height:100%;display:block}
-.shutters{z-index:4;display:grid;grid-template-rows:repeat(5,1fr)}.shutters i{margin-bottom:-1px;background:#202328;transform-origin:left}.shutters i:nth-child(even){transform-origin:right}
-.still{width:min(81vw,82svh,840px);aspect-ratio:1.73;position:relative;margin-bottom:5%;border:clamp(3px,.48vw,7px) solid #34363d;border-bottom-width:clamp(7px,.8vw,13px);border-radius:7px;background:#0b0d10;transform:perspective(920px) rotateY(-7deg) scale(var(--fallback-zoom,1));box-shadow:2px 1px #989ca6}
+.shutters{z-index:4;display:grid;grid-template-rows:repeat(5,1fr);animation:clear 1.15s step-end forwards}
+.shutters i{background:#202328;transform-origin:left;animation:uncover .75s cubic-bezier(.65,0,.25,1) both}
+.shutters i:nth-child(even){transform-origin:right}.shutters i:nth-child(2){animation-delay:.045s}.shutters i:nth-child(3){animation-delay:.09s}.shutters i:nth-child(4){animation-delay:.135s}.shutters i:nth-child(5){animation-delay:.18s}
+@keyframes uncover{to{transform:scaleX(0)}}@keyframes clear{to{visibility:hidden}}
+.still{--unit:min(17.094cqw,22.989cqh);position:absolute;width:calc(5.08 * var(--unit));height:calc(2.98 * var(--unit));left:50%;top:calc(50% - .33 * var(--unit));border:clamp(3px,.5vw,7px) solid #34363d;border-bottom-width:clamp(7px,.8vw,13px);border-radius:7px;background:#101214;transform:translate(-50%,-50%) perspective(920px) rotateY(var(--tilt,0deg)) scale(var(--fallback-zoom,1));box-shadow:2px 1px #989ca6}
 .still i,.still b{position:absolute;display:block;background:linear-gradient(110deg,#34363d,#aeb3b9,#666a70)}
-.still i{top:100%;height:24%;left:46%;width:8%;z-index:-1}.still b{top:122%;height:3%;left:33%;width:34%;transform:skewX(-18deg);border-radius:2px}
-.display{height:100%;display:flex;flex-direction:column;justify-content:center;padding:6%;background:linear-gradient(125deg,#202328,#101214 65%,#34363d);transform:scaleY(var(--display-height,1))}
+.still i{top:100%;height:24%;left:46%;width:8%;z-index:-1}.still b{top:122%;height:3%;left:33%;width:34%;border-radius:2px}
+.display{height:100%;display:flex;flex-direction:column;justify-content:center;padding:6%;background:linear-gradient(125deg,#202328,#101214 65%,#34363d);transform:scaleY(var(--display-height,1));opacity:var(--signal,0)}
 .display strong{font:450 clamp(1.8rem,min(7vw,9vh),6rem)/.98 Sora,sans-serif;letter-spacing:-.06em}.display span{margin-top:4%;font-size:clamp(13px,1.5vw,20px);color:var(--muted-light)}
 .hero:has(.art[data-ready=true]) .still{visibility:hidden}
-@media(max-width:700px) and (orientation:portrait){.stage{width:100%;height:min(76vw,44svh)}.layout{gap:clamp(15px,3svh,28px)}.still{width:88%}}
-@media(max-height:540px) and (orientation:landscape){.layout{padding-top:56px;gap:2px}.stage{height:calc(100svh - 125px)}}
+.glass{position:absolute;z-index:2;left:var(--glass-x,50%);top:var(--glass-y,calc(50% - min(6.1vw,6.5svh,63px)));transform:translate(-50%,-50%);width:max-content;max-width:90vw}
+@media(max-width:700px) and (orientation:portrait){.stage{width:100%;height:min(76vw,44svh)}}

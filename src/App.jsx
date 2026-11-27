@@ -1,5 +1,5 @@
-import { localize, t } from './i18n';
-import { useEffect, useRef, useState } from 'react';
+import { localize, setLanguage, t, useLanguage } from './i18n';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, X, Menu, Mail, Copy, MapPin, ScanLine, FileDown } from 'lucide-react';
 import { chapters, profile } from './data/portfolio';
 import { usePageMotion, useReducedMotion } from './motion';
@@ -23,7 +23,7 @@ function LinkButton({ href, children, secondary = false, ...props }) {
   return localize(<a href={href} className={`${s.button} ${secondary ? s.buttonSecondary : ''}`} {...props}>{children}<ArrowUpRight size={18} aria-hidden="true" /></a>);
 }
 
-function Navigation({ activeSection }) {
+function Navigation({ activeSection, visible }) {
   const [open,setOpen] = useState(false);
   const menu = useRef(null);
   const close=()=>setOpen(false);
@@ -44,10 +44,10 @@ function Navigation({ activeSection }) {
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
     }
   };
-  return localize(<header className={`${s.navigation} ${s.navigationVisible}`} onKeyDown={keys}>
+  return localize(<header inert={!visible} className={`${s.navigation} ${visible?s.navigationVisible:''}`} onKeyDown={keys}>
     <div className={`${s.container} ${s.navInner}`}>
-      <a className={s.navHome} href="#inicio" aria-label="Voltar ao início"><img draggable={false} src="/images/arthur-profile.webp" alt="" width="32" height="32"/>Arthur Moury</a>
-      <nav id="site-menu" className={`${s.navLinks} ${open?s.navOpen:''}`} aria-label="Navegação principal">{[['sobre','Quem sou'],['projetos','Projetos'],['trajetoria','Trajetória'],['certificados','Certificados'],['processo','Na prática']].map(([id,label])=>localize(<a key={id} href={`#${id}`} onClick={close} aria-current={activeSection===id?'location':undefined}>{label}</a>))}<a className={s.menuContact} onClick={close} href="#contato">Contato</a></nav>
+      <a className={s.navHome} href="#inicio" aria-label="Voltar ao início"><img draggable={false} src="/images/arthur-profile.webp" alt="" width="32" height="32"/><span>Arthur Moury</span></a>
+      <nav id="site-menu" className={`${s.navLinks} ${open?s.navOpen:''}`} aria-label="Navegação principal">{[['sobre','Quem sou'],['projetos','Projetos'],['trajetoria','Trajetória'],['certificados','Certificados'],['processo','Na prática']].map(([id,label])=>localize(<a key={id} href={`#${id}`} onClick={close} aria-current={activeSection===id?'location':undefined}>{label}</a>))}</nav>
       <div className={s.navActions}><LanguageSwitch/><a href="#contato" onClick={close} className={s.navContact} aria-label="Vamos conversar" aria-current={activeSection==='contato'?'location':undefined}><span>Vamos conversar</span><ArrowUpRight size={16} /></a><button ref={menu} className={s.menuButton} aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="site-menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
     </div>
   </header>);
@@ -142,6 +142,43 @@ export default function App() {
   const [activeChapter,setActiveChapter]=useState(0);
   const [activeSection,setActiveSection]=useState('inicio');
   const [image,setImage]=useState(null);
-  usePageMotion(root,reduced,setActiveChapter,setActiveSection);
-  return localize(<div ref={root} className={s.app} data-reduced-motion={reduced}><a className={s.skipLink} href="#sobre">Pular para informações pessoais</a><Navigation activeSection={activeSection}/><main><div className={s.opening} data-opening><KineticHero reduced={reduced}/><About/></div><div className={s.sectionTransition} data-section-transition aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><defs><linearGradient id="about-gallery-surface" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34363d"/><stop offset="48%" stopColor="#202328"/><stop offset="100%" stopColor="#101214"/></linearGradient></defs><path fill="url(#about-gallery-surface)" data-transition-surface d="M0 160Q720 -100 1440 160V200H0Z"/></svg></div><ProjectGallery reduced={reduced}/><Career reduced={reduced} onOpen={setImage} activeChapter={activeChapter} onChapterChange={setActiveChapter}/><Certificates reduced={reduced} onOpen={setImage} modalOpen={!!image}/><PracticeLab reduced={reduced}/><Curriculum/><Contact reduced={reduced}/></main><ImageDialog value={image} onClose={()=>setImage(null)}/></div>);
+  const language=useLanguage();
+  const [phase,setPhase]=useState('choose');
+  const ready=phase==='browse';
+  const choose=code=>{
+    setLanguage(code,{restart:false});
+    setPhase('turn');
+  };
+  const finish=useCallback(()=>setPhase('browse'),[]);
+  useLayoutEffect(()=>{
+    if(ready && !location.hash) document.getElementById('hero-title')?.focus({preventScroll:true});
+  },[ready]);
+  usePageMotion(root,reduced,setActiveChapter,setActiveSection,ready,language);
+  return localize(<div ref={root} className={s.app} data-reduced-motion={reduced} data-intro-locked={!ready}>
+    <a hidden={!ready} className={s.skipLink} href="#sobre">Pular para informações pessoais</a>
+    <Navigation activeSection={activeSection} visible={ready}/>
+    <main>
+      <div className={s.opening} data-opening>
+        <KineticHero reduced={reduced} phase={phase} onChoose={choose} onFinish={finish}/>
+        <About/>
+      </div>
+      {ready&&<Fragment key={language}>
+        <div className={s.sectionTransition} data-section-transition aria-hidden="true">
+          <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+            <defs><linearGradient id="about-gallery-surface" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#34363d"/><stop offset="48%" stopColor="#202328"/><stop offset="100%" stopColor="#101214"/>
+            </linearGradient></defs>
+            <path fill="url(#about-gallery-surface)" data-transition-surface d="M0 160Q720 -100 1440 160V200H0Z"/>
+          </svg>
+        </div>
+        <ProjectGallery reduced={reduced}/>
+        <Career reduced={reduced} onOpen={setImage} activeChapter={activeChapter} onChapterChange={setActiveChapter}/>
+        <Certificates reduced={reduced} onOpen={setImage} modalOpen={!!image}/>
+        <PracticeLab reduced={reduced}/>
+        <Curriculum/>
+        <Contact reduced={reduced}/>
+      </Fragment>}
+    </main>
+    <ImageDialog value={image} onClose={()=>setImage(null)}/>
+  </div>);
 }

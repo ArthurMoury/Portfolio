@@ -11,8 +11,9 @@ export function useReducedMotion() {
   return reduced;
 }
 
-export function usePageMotion(root,reduced,setChapter,setActiveSection) {
+export function usePageMotion(root,reduced,setChapter,setActiveSection,enabled,language) {
   useEffect(()=>{
+    if(!enabled)return;
     let frame=0;
     let disposed=false;
     const chapterElements=[...root.current.querySelectorAll('[data-chapter]')];
@@ -123,5 +124,5 @@ export function usePageMotion(root,reduced,setChapter,setActiveSection) {
     });
     window.addEventListener('load',refresh);
     return()=>{disposed=true;stage.style.removeProperty('translate');document.removeEventListener('click',jumpToAbout);cancelAnimationFrame(frame);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);window.removeEventListener('load',refresh);media.revert();ctx.revert();};
-  },[root,reduced,setChapter,setActiveSection]);
+  },[root,reduced,setChapter,setActiveSection,enabled,language]);
 }

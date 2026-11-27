@@ -111,7 +111,7 @@
  .footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}.curriculum p{font-size:16px}
  .contactGrid{gap:44px}.footerTop nav a{min-height:44px}
 }
-@media(max-width:380px){.navContact span{display:none}.navContact::before{content:'Contato'}.navHome{gap:7px;font-size:11px}.navHome img{width:28px;height:28px}.navActions{gap:0}}
+@media(max-width:380px){.navHome{gap:7px;font-size:11px}.navHome img{width:28px;height:28px}.navActions{gap:0}}
 
 @media(max-width:899px){.chapterMobile img.chapterBrand{position:absolute;width:48px;height:48px;right:12px;top:12px;object-fit:contain;object-position:center;aspect-ratio:1;padding:0;border-radius:4px;background:none}}
 
@@ -237,7 +237,13 @@
   .about .aboutLinks { gap:16px; margin-top:8px; }
 }
 @media(min-width:900px) and (max-width:1050px){ .navLinks{gap:12px}.navInner{gap:12px} }
- .menuContact { display:none; }
-@media(max-width:640px){.navActions .navContact{display:none}.navOpen .menuContact{display:block}}
+.navActions .navContact{background:#fff;color:var(--ink);border:1px solid var(--accent);border-radius:99px;padding:0 16px;white-space:nowrap;box-shadow:0 0 0 2px var(--deepest),0 0 0 3px var(--line)}
+.navActions .navContact:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.navActions{gap:8px}.navActions .navContact{padding:0 11px}.navContact svg{width:13px}}
+@media(max-width:460px){.navHome span{display:none}.navInner{width:calc(100% - 28px)}}
+html:has([data-intro-locked=true]){overflow:hidden;scroll-behavior:auto}
+[data-intro-locked=true] .opening{height:100svh;overflow:clip}
+[data-intro-locked=true] .opening>:global(#sobre){display:none}
+[data-intro-locked=true] .skipLink{display:none}
 .careerFlow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--muted-light);padding:0;margin:16px 0;list-style:none;grid-column:1}
 .careerFlow li{display:inline-flex;align-items:center;gap:10px;font-size:14px}

@@ -1,10 +1,7 @@
-.intro{min-height:100svh;padding:48px 16px 92px;display:grid;place-items:center;color:var(--light);background:#0b0d10}
-.monitor{width:min(660px,100%);position:relative;padding:6px 6px 13px;border-radius:12px;background:linear-gradient(130deg,#989ca6,#34363d 12%,#101214 75%,#666a70);box-shadow:0 1px 0 #666a70}
-.monitor::before,.monitor::after{content:'';position:absolute;top:100%;left:46%;width:8%;height:13%;background:linear-gradient(100deg,#34363d,#989ca6,#666a70)}
-.monitor::after{top:113%;left:37%;width:26%;height:4px;border-radius:3px}
-.screen{min-height:clamp(235px,52vw,370px);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;text-align:center;background:radial-gradient(ellipse at 15% 0%,#202328,transparent 65%),#101214}
-.screen h1{font-size:clamp(1.65rem,5vw,3rem);line-height:1.12;letter-spacing:-.055em;font-weight:450}
-.screen p{color:var(--muted-light);margin-top:6px}
-.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
-.choices button{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 16px;border-radius:32px;border:1px solid var(--line);background:transparent;color:var(--light)}
+.face{position:relative;text-align:center;color:var(--light);transform:translateY(calc((1 - var(--boot,1))*8px));opacity:var(--gate-opacity,1)}
+.face h2{font-size:clamp(20px,min(6.7vw,6svh),54px);line-height:1.1;letter-spacing:-.065em;font-weight:450}
+.face p{margin:4px auto 0;font-size:clamp(13px,1.55vw,19px);color:var(--muted-light)}
+.choices{display:flex;justify-content:center;gap:clamp(8px,1.1vw,16px);margin-top:clamp(10px,2.6svh,28px)}
+.choices button{display:flex;align-items:center;gap:clamp(5px,1vw,14px);min-height:44px;padding:0 clamp(10px,1.5vw,20px);border-radius:32px;border:1px solid var(--muted-light);background:transparent;color:var(--light);font-size:clamp(13px,1.1vw,16px)}
 .choices button:hover,.choices button:focus-visible{background:var(--light);color:var(--ink)}
+@media(max-height:430px){.face h2{font-size:20px}.face p{line-height:1.2}.choices{margin-top:6px}}
