@@ -11,11 +11,10 @@ export function useReducedMotion() {
   return reduced;
 }
 
-export function usePageMotion(root,reduced,setNavigation,setChapter,setActiveSection) {
+export function usePageMotion(root,reduced,setChapter,setActiveSection) {
   useEffect(()=>{
     let frame=0;
     let disposed=false;
-    const hero=document.getElementById('inicio');
     const chapterElements=[...root.current.querySelectorAll('[data-chapter]')];
     const stage=root.current.querySelector('[data-career-story] aside');
     const lastChapter=chapterElements.at(-1);
@@ -23,11 +22,10 @@ export function usePageMotion(root,reduced,setNavigation,setChapter,setActiveSec
     const sections=[...root.current.querySelectorAll('main section[id]')];
     const update=()=>{
       frame=0;
-      const openingFlight=ScrollTrigger.getById('opening-flight');
-      setNavigation(openingFlight ? window.scrollY > openingFlight.end + 20 : hero.getBoundingClientRect().bottom<=132);
       let activeSection='inicio';
       for(const section of sections)if(section.getBoundingClientRect().top<=180)activeSection=section.id;
-      setActiveSection(activeSection);
+      const flight=ScrollTrigger.getById('opening-flight');
+      setActiveSection(flight && scrollY<flight.end*.68 ? 'inicio' : activeSection);
       if(stage.closest('[data-career-alternating=true]')){stage.style.removeProperty('translate');stageShift=0;return;}
       let chapterIndex=0;
       const stageBox=stage.getBoundingClientRect();
@@ -49,7 +47,7 @@ export function usePageMotion(root,reduced,setNavigation,setChapter,setActiveSec
     };
     const queue=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const jumpToAbout=e=>{
-      if(e.target.closest('a[href="#sobre"]')&&!reduced){
+      if(e.target.closest('a[href="#sobre"]')&&ScrollTrigger.getById('opening-flight')){
         e.preventDefault();
         const flight=ScrollTrigger.getById('opening-flight');
         if(flight)window.scrollTo({top:flight.end,behavior:'smooth'});
@@ -82,13 +80,7 @@ export function usePageMotion(root,reduced,setNavigation,setChapter,setActiveSec
       q('#certificados h2').forEach(title => {
         gsap.fromTo(title, { y: 54, opacity: .18, clipPath: 'inset(12% 0 0 0)' }, { y: 0, opacity: 1, clipPath: 'inset(0% 0 0 0)', ease: 'sine.out', scrollTrigger: { trigger: title, start: 'top 98%', end: 'top 60%', scrub: .4 } });
       });
-      const handoff=q('[data-career-cert-handoff]')[0];
       const certificates=q('#certificados')[0];
-      const passage=gsap.timeline({scrollTrigger:{trigger:certificates,start:'top bottom',end:'top 15%',scrub:.5}});
-      passage.fromTo(handoff,{opacity:0},{opacity:1,duration:.4,ease:'sine.out'})
-        .to(handoff,{opacity:0,duration:.6,ease:'sine.in'})
-        .fromTo(handoff.querySelector('[data-career-cert-mist]'),{xPercent:-10,yPercent:18,rotation:-5,scale:.94},{xPercent:10,yPercent:-18,rotation:5,scale:1.12,duration:1,ease:'sine.inOut'},0)
-        .fromTo(handoff.querySelector('[data-career-cert-glow]'),{xPercent:8,yPercent:6},{xPercent:-12,yPercent:-8,duration:1,ease:'sine.inOut'},0);
       media.add('(min-width: 900px) and (min-height: 700px)',()=>{
         gsap.to(q('[data-career-scene]')[0],{opacity:0,ease:'sine.inOut',scrollTrigger:{trigger:certificates,start:'top 92%',end:'top 32%',scrub:.35}});
       });
@@ -131,5 +123,5 @@ export function usePageMotion(root,reduced,setNavigation,setChapter,setActiveSec
     });
     window.addEventListener('load',refresh);
     return()=>{disposed=true;stage.style.removeProperty('translate');document.removeEventListener('click',jumpToAbout);cancelAnimationFrame(frame);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);window.removeEventListener('load',refresh);media.revert();ctx.revert();};
-  },[root,reduced,setNavigation,setChapter,setActiveSection]);
+  },[root,reduced,setChapter,setActiveSection]);
 }

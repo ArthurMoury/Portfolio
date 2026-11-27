@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import ProjectEvidence from './ProjectEvidence';
 import MobileProjectGallery from './MobileProjectGallery';
 import gsap from 'gsap';
 import { useMotionValue, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
@@ -491,7 +492,7 @@ function DesktopProjectGallery({ reduced }) {
         <div className={s.rail} data-project-rail><button type="button" data-cover className={s.cover}
           aria-label={t('Ver projeto') + ': ' + t(project.name)} onClick={event => show(index, event)}>
           <span className={s.face} data-project-face><img draggable={false} src={project.image} alt={project.imageType + ': ' + project.name}
-            loading={index < 2 ? 'eager' : 'lazy'} width="1280" height="720" /><span className={s.planeMeta} aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span><span data-plane-label>{project.name}</span></span></span>
+            loading={index < 2 ? 'eager' : 'lazy'} width="1280" height="720" /><span className={s.planeMeta} aria-hidden="true"><strong data-plane-label>{project.name}</strong><small>{project.decision}</small></span></span>
         </button></div>
         <div className={s.feature} data-project-feature aria-hidden="true">
           <span className={s.face} data-project-face><img draggable={false} src={project.image} alt="" loading="lazy" width="1280" height="720" /></span>
@@ -505,10 +506,11 @@ function DesktopProjectGallery({ reduced }) {
             <dl className={s.specs}>{project.implementation.map(item =>
               <div key={item.label} data-project-copy-part><dt>{item.label}</dt><dd>{item.text}</dd></div>)}</dl>
             <div className={s.actions} data-project-copy-part>
-              {project.repo ? <a href={'https://github.com/' + project.repo} {...external}
+              <ProjectEvidence project={project}/>
+              {project.repo && !project.private ? <a href={'https://github.com/' + project.repo} {...external}
                 aria-label={'GitHub de ' + project.name + (project.private ? ' (repositório privado)' : '')}>
                 <Github size={18} /><span>GitHub{project.private && <small>privado</small>}</span>
-              </a> : <span className={s.unavailable}>Código não publicado</span>}
+              </a> : <span className={s.unavailable}>{project.private?'Código privado':'Código não publicado'}</span>}
               {project.id !== 'cortech' && (project.live
                 ? <a href={project.live} {...external} aria-label={'Acessar ' + project.name}>Acessar<ArrowUpRight size={18} /></a>
                 : <span className={s.unavailable}>Acesso em atualização</span>)}

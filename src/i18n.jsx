@@ -8,7 +8,6 @@ import { certificates } from './data/certificates';
 const dictionary={...messages,...dataMessages,...extraMessages};
 const english=text=>dictionary[text]??text;
 for(const c of chapters){
- dictionary[`${c.text} ${c.proof}`]=`${english(c.text)} ${english(c.proof)}`;
  dictionary[`Ampliar imagem de ${c.organization}`]=`Enlarge image of ${english(c.organization)}`;
  dictionary[`Ampliar imagem: ${c.caption}`]=`Enlarge image: ${english(c.caption)}`;
  if(c.client)dictionary[`Logo de ${c.client}`]=`${c.client} logo`;
@@ -32,7 +31,9 @@ const normalized=Object.fromEntries(Object.entries(dictionary).map(([key,value])
 let language='pt';
 try{
  const requested=new URLSearchParams(window.location.search).get('lang');
- language=requested==='en'||(requested!=='pt'&&localStorage.getItem('portfolio-language')==='en')?'en':'pt';
+ const saved=localStorage.getItem('portfolio-language');
+ const preferred=[requested,saved,...(navigator.languages ?? [navigator.language])].map(tag=>tag?.split('-')[0]).find(code=>code==='pt'||code==='en');
+ language=preferred || 'pt';
  if(requested==='pt'||requested==='en')localStorage.setItem('portfolio-language',requested);
 }catch{}
 const listeners=new Set();
