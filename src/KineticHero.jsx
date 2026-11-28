@@ -1,189 +1,228 @@
 import { localize } from './i18n';
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import s from './KineticHero.module.css';
 import LanguageSwitch from './LanguageSwitch';
 
-function Fold({ reduced, flightRef }) {
-  const host = useRef(null);
-  useEffect(() => {
-    if (reduced) return;
-    let disposed = false, renderer, geometry, material, environment, observer, resize;
-    let frame = 0, visible = true, flightProgress = flightRef.progress || 0;
-    const pointer = { x: 0, y: 0 };
-    let shape=0;
-    const changeShape=()=>{shape=(shape+1)%3;sync();};
-    const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();changeShape();}};
-    const node = host.current;
-    const interaction=node.closest('section');
-    const move = e => {
-      const rect = interaction.querySelector('[data-hero-stage]').getBoundingClientRect();
-      pointer.x = Math.max(-.7,Math.min(.7,(e.clientX - rect.left) / rect.width - .5));
-      pointer.y = Math.max(-.7,Math.min(.7,(e.clientY - rect.top) / rect.height - .5));
-      sync();
-    };
-    const reset = () => { pointer.x = 0; pointer.y = 0; sync(); };
-    let sync = () => {};
-    Promise.all([import('three'), import('three/addons/environments/RoomEnvironment.js')]).then(([T, { RoomEnvironment }]) => {
-      if (disposed) return;
-      try {
-        renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-        renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.25 : 1.6));
-        renderer.setClearColor(0x101112, 0);
-        renderer.toneMapping = T.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.1;
-        node.appendChild(renderer.domElement);
-        const scene = new T.Scene();
-        const camera = new T.PerspectiveCamera(35, 1, .1, 100);
-        camera.position.z = 7.4;
-        const pmrem = new T.PMREMGenerator(renderer);
-        const room = new RoomEnvironment();
-        environment = pmrem.fromScene(room, .04);
-        scene.environment = environment.texture;
-        room.dispose(); pmrem.dispose();
-        // A continuous, folded strip: the surface itself carries the light.
-        const positions = [], indices = [], count = innerWidth < 900 ? 120 : 200, across = innerWidth < 900 ? 8 : 12;
-        for (let i = 0; i <= count; i++) {
-          const t = i / count * Math.PI * 2;
-          for (let j = 0; j <= across; j++) {
-            const v = (j / across - .5) * 1.16;
-            const r = 1.45 + .22 * Math.cos(3 * t) + v * Math.cos(t * 1.5);
-            positions.push(r * Math.cos(t), r * Math.sin(t), .42 * Math.sin(3 * t) + v * Math.sin(t * 1.5));
-            if (i < count && j < across) {
-              const a = i * (across + 1) + j, b = a + across + 1;
-              indices.push(a, b, a + 1, b, b + 1, a + 1);
-            }
-          }
-        }
-        geometry = new T.BufferGeometry();
-        geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
-        geometry.setIndex(indices); geometry.computeVertexNormals();
-        const basePositions = new Float32Array(positions);
-        material = new T.MeshPhysicalMaterial({ color: 0xbcc0c4, metalness: 1, roughness: .23, side: T.DoubleSide, clearcoat: .8, clearcoatRoughness: .16 });
-        const fold = new T.Mesh(geometry, material);
-        scene.add(fold);
-        scene.add(new T.HemisphereLight(0xffffff, 0x333333, 2));
-        const light = new T.DirectionalLight(0xffffff, 3);
-        light.position.set(2, 3, 4); scene.add(light);
-        let cameraDistance = 7.4;
-        const target = new T.Vector3();
-        const fit = () => {
-          const width=node.clientWidth, height=node.clientHeight;
-          if (!width || !height) return;
-          camera.aspect = width / height;
-          const anchor = interaction.querySelector('[data-hero-stage]').getBoundingClientRect();
-          const bounds = node.getBoundingClientRect();
-          const mobile = innerWidth < 900;
-          const fitHeight = mobile ? Math.min(anchor.height, anchor.width * 1.2) : anchor.height;
-          cameraDistance = (mobile ? 7.5 : 7.4) * height / fitHeight;
-          const worldHeight = 2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * cameraDistance;
-          target.set(((anchor.left + anchor.width / 2 - bounds.left) / width - .5) * worldHeight * camera.aspect, (.5 - (anchor.top + anchor.height / 2 - bounds.top) / height) * worldHeight, 0);
-          fold.position.copy(target);
-          camera.updateProjectionMatrix(); renderer.setSize(width, height, false); sync();
-        };
-        fit(); resize = new ResizeObserver(fit); resize.observe(node);
-        let elapsed = 0, last = 0, rx = 0, ry = 0, morph=0;
-        const draw = now => {
-          if (disposed || !visible || document.hidden) { frame = 0; last = 0; return; }
-          elapsed += last ? Math.min((now - last) / 1000, .05) : 0; last = now;
-          const progress = Math.min(elapsed / 3.2, 1);
-          const ease = Math.max(1 - Math.pow(1 - progress, 4), T.MathUtils.smoothstep(flightProgress, 0, .15));
-          const interactionWeight = Math.pow(1 - Math.min(1, flightProgress * 2.4), 2);
-          rx += (pointer.y * 1.1 * interactionWeight - rx) * .09;
-          ry += (pointer.x * 1.7 * interactionWeight - ry) * .09;
-          morph+=(shape-morph)*.045;
-          const vertices = geometry.attributes.position.array;
-          for(let i=0;i<vertices.length;i+=3){
-            vertices[i]=basePositions[i]*(1+ry*.24+morph*.08);
-            vertices[i+1]=basePositions[i+1]*(1-ry*.18-morph*.09);
-            vertices[i+2]=basePositions[i+2]+Math.sin(basePositions[i]*2.2+rx*3)*(ry*.55+morph*.27);
-          }
-          geometry.attributes.position.needsUpdate=true;geometry.computeVertexNormals();
-          fold.rotation.set(.42 + rx, -.4 + ry + (1 - ease) * 2.8, -.45 + ease * .2 + morph*.6);
-          fold.scale.setScalar(.3 + ease * .7);
-          // The mesh is built around the origin, so the camera travels through its actual opening.
-          const alignment = T.MathUtils.smoothstep(flightProgress, 0, .55);
-          camera.position.set(target.x * alignment, target.y * alignment, cameraDistance - (cameraDistance + 1.15) * flightProgress * flightProgress);
-          fold.visible = flightProgress < 1;
-          renderer.render(scene, camera);
-          node.dataset.ready = 'true';
-          const moving = Math.abs(pointer.y * 1.1 * interactionWeight - rx) + Math.abs(pointer.x * 1.7 * interactionWeight - ry) > .0005;
-          frame = progress < 1 || moving || Math.abs(shape-morph)>.001 ? requestAnimationFrame(draw) : 0;
-        };
-        sync = () => { if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw); };
-        flightRef.current = value => { flightProgress = value; sync(); };
-        observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
-        observer.observe(node); sync();
-      } catch { node.dataset.ready = 'false'; }
-    }).catch(() => { node.dataset.ready = 'false'; });
-    const visibility = () => sync();
-    interaction.addEventListener('pointerdown', move); interaction.addEventListener('pointercancel', reset); interaction.addEventListener('pointermove', move); interaction.addEventListener('pointerleave', reset);
-    node.addEventListener('click',changeShape);node.addEventListener('keydown',key);
-    document.addEventListener('visibilitychange', visibility);
-    return () => {
-      disposed = true; cancelAnimationFrame(frame); observer?.disconnect(); resize?.disconnect();
-      interaction.removeEventListener('pointerdown', move); interaction.removeEventListener('pointercancel', reset); interaction.removeEventListener('pointermove', move); interaction.removeEventListener('pointerleave', reset);
-      node.removeEventListener('click',changeShape);node.removeEventListener('keydown',key);
-      document.removeEventListener('visibilitychange', visibility);
-      geometry?.dispose(); material?.dispose(); environment?.dispose(); renderer?.dispose();
-      flightRef.current = null;
-      renderer?.domElement.remove(); delete node.dataset.ready;
-    };
-  }, [reduced, flightRef]);
-  return localize(<div ref={host} className={s.fold} role={reduced?"img":"button"} tabIndex={reduced?undefined:0} aria-label={reduced?"Escultura abstrata":"Escultura interativa. Mova o cursor, toque ou pressione Enter para transformar."} data-fold>
-    <svg className={s.fallback} viewBox="0 0 600 600" fill="none"><g stroke="currentColor">{Array.from({length:14},(_,i)=>localize(<ellipse key={i} cx="300" cy="300" rx={190-i*5} ry={85+i*8} transform={`rotate(${i*7} 300 300)`} />))}</g></svg>
-  </div>);
+// Plug travel (SVG units) that seats the collar flush at the socket face (352 + 118 = 470).
+const PLUG_TRAVEL = 118;
+const cablePath = dx =>
+  `M${168 + dx} 200 C${118 + dx * 0.55} 200 ${62 + dx * 0.2} 270 ${10 + dx * 0.08} 336 S-58 400 -120 416`;
+
+function PlugDrawing() {
+  return (
+    <svg className={s.plugArt} viewBox="0 0 720 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plugue e tomada desenhados">
+      <defs>
+        <linearGradient id="hero-cable-grad" gradientUnits="userSpaceOnUse" x1="-110" y1="0" x2="72" y2="0">
+          <stop offset="0%" stopColor="black" />
+          <stop offset="35%" stopColor="#444" />
+          <stop offset="100%" stopColor="white" />
+        </linearGradient>
+        <mask id="hero-cable-fade" maskUnits="userSpaceOnUse" x="-160" y="0" width="900" height="460">
+          <rect x="-160" y="0" width="900" height="460" fill="url(#hero-cable-grad)" />
+          <rect x="72" y="0" width="668" height="460" fill="white" />
+        </mask>
+        <linearGradient id="hero-feed-grad" gradientUnits="userSpaceOnUse" x1="650" y1="0" x2="755" y2="0">
+          <stop offset="0%" stopColor="white" />
+          <stop offset="68%" stopColor="#555" />
+          <stop offset="100%" stopColor="black" />
+        </linearGradient>
+        <mask id="hero-feed-fade" maskUnits="userSpaceOnUse" x="580" y="80" width="220" height="260">
+          <rect x="580" y="80" width="70" height="260" fill="white" />
+          <rect x="650" y="80" width="150" height="260" fill="url(#hero-feed-grad)" />
+        </mask>
+      </defs>
+
+      {/* Mains feed leaving the socket */}
+      <g className={s.feed} mask="url(#hero-feed-fade)">
+        <path data-draw d="M600 176 C650 176 668 140 760 132" />
+        <path data-draw d="M600 224 C652 224 674 262 760 272" />
+      </g>
+
+      {/* Socket housing in side cutaway */}
+      <g data-socket>
+        <rect data-draw data-fill className={s.housing} x="470" y="108" width="130" height="184" rx="20" />
+        <rect data-draw data-fill className={s.mouth} x="470" y="146" width="44" height="108" rx="8" />
+        {[168, 200, 232].map(y => (
+          <g key={y}>
+            <rect data-draw data-fill className={s.channel} x="482" y={y - 7} width="84" height="14" rx="7" />
+            <path data-draw className={s.spring} d={`M548 ${y - 7} q8 7 0 14`} />
+          </g>
+        ))}
+        <circle data-draw className={s.screw} cx="584" cy="124" r="5" />
+        <circle data-draw className={s.screw} cx="584" cy="276" r="5" />
+        <circle data-led className={s.led} cx="535" cy="126" r="4.5" />
+        <circle data-mouth-point cx="470" cy="200" r="1" fill="transparent" />
+        <g data-sparks className={s.sparks}>
+          <path d="M462 160 l-14 -12" />
+          <path d="M458 200 l-20 0" />
+          <path d="M462 240 l-14 12" />
+          <path d="M478 140 l-6 -16" />
+          <path d="M478 260 l-6 16" />
+        </g>
+      </g>
+
+      {/* Cable, drawn twice for an outlined tube */}
+      <g mask="url(#hero-cable-fade)">
+        <path data-draw data-cable className={s.cableOutline} d={cablePath(0)} />
+        <path data-draw data-cable className={s.cableCore} d={cablePath(0)} />
+      </g>
+
+      {/* Plug body, slides along X */}
+      <g data-plug>
+        <path data-draw data-fill className={s.relief} d="M168 182 L202 172 L202 228 L168 218 Z" />
+        <rect data-draw data-fill className={s.body} x="200" y="138" width="132" height="124" rx="28" />
+        {[226, 242, 258, 274].map(x => (
+          <line key={x} data-draw className={s.rib} x1={x} y1="152" x2={x} y2="248" />
+        ))}
+        <rect data-draw data-fill className={s.collar} x="330" y="158" width="22" height="84" rx="6" />
+        <rect data-draw data-fill className={s.prong} x="352" y="163" width="80" height="10" rx="5" />
+        <rect data-draw data-fill className={s.prong} x="352" y="195" width="88" height="10" rx="5" />
+        <rect data-draw data-fill className={s.prong} x="352" y="227" width="80" height="10" rx="5" />
+      </g>
+    </svg>
+  );
 }
 
 export default function KineticHero({ reduced }) {
   const root = useRef(null);
-  const flightRef = useRef(null);
-  useEffect(() => {
-    if (reduced) return;
-    const ctx = gsap.context(() => {
-      const q = gsap.utils.selector(root);
-      gsap.timeline({ defaults: { ease: 'power4.out' } })
-        .fromTo(q('[data-entry-slice]'),{x:0,xPercent:0},{xPercent:i=>i%2?105:-105,duration:1.08,stagger:.065,ease:'power3.inOut'},.08)
-        .fromTo(q('[data-hero-greeting]'),{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.65,clearProps:'clipPath'},.36)
-        .fromTo(q('[data-hero-glyph]'),{yPercent:115,rotation:6},{yPercent:0,rotation:0,duration:.85,stagger:.045,clearProps:'transform'},.48)
-        .fromTo(q('[data-description-line]'),{yPercent:110},{yPercent:0,duration:.7,stagger:.13,clearProps:'transform'},1.04)
-        .fromTo(q('[data-hero-action]'),{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.65,clearProps:'clipPath'},1.25)
-        .fromTo(q('[data-fold]'), { opacity: .1 }, { opacity: 1, duration: 1.2 }, .15)
-        .set(q('[data-entry-slice]'),{visibility:'hidden'},1.65);
-      const opening=root.current.closest('[data-opening]');
-      const about=opening.querySelector('#sobre');
-      const photo=about.querySelector('[data-about-photo]');
-      gsap.set(about,{autoAlpha:0});
-      const travel={progress:0};
-      const flight=gsap.timeline({scrollTrigger:{id:'opening-flight',trigger:opening,start:'top top',end:'+=200%',pin:true,scrub:.65,invalidateOnRefresh:true}});
-      flight.to(q('[data-intro-copy], [data-name-line], [data-horizon]'),{opacity:0,duration:.2,ease:'none'},0)
-        .to(travel,{progress:1,duration:.7,ease:'none',onUpdate:()=>{flightRef.progress=travel.progress;flightRef.current?.(travel.progress);}},0)
-        .to(root.current,{autoAlpha:0,duration:.06},.68)
-        .set(about,{autoAlpha:1},.75)
-        .fromTo(about.querySelector('h2'),{autoAlpha:0,y:25,clipPath:'inset(0 0 100% 0)'},{autoAlpha:1,y:0,clipPath:'inset(0 0 0% 0)',duration:.24,ease:'power3.out'},.76)
-        .fromTo(photo,{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.28,ease:'power3.out'},.95)
-        .fromTo(photo.querySelector('img'),{scale:1.12,x:16},{scale:1,x:0,duration:.32,ease:'power3.out'},.95)
-        .fromTo(about.querySelectorAll('p[data-about-piece]'),{autoAlpha:0,y:22},{autoAlpha:1,y:0,duration:.23,stagger:.16,ease:'power3.out'},1.12)
-        .fromTo(about.querySelectorAll('a[data-about-piece]'),{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.18,stagger:.075,ease:'power3.out'},1.43)
-        .fromTo(about.querySelectorAll('dl [data-about-piece]'),{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.22,stagger:.09,ease:'power3.out'},1.56);
+  const blackout = useRef(null);
+  const ring = useRef(null);
 
+  useEffect(() => {
+    const hero = root.current;
+    const blackoutEl = blackout.current;
+    const ringEl = ring.current;
+    const svg = hero?.querySelector('svg');
+    if (!hero || !svg) return;
+    const drawn = [...svg.querySelectorAll('[data-draw]')];
+    drawn.forEach(el => el.setAttribute('pathLength', '1'));
+    if (reduced) return;
+
+    let alive = true;
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(hero);
+      const plug = q('[data-plug]')[0];
+      const cables = q('[data-cable]');
+      const led = q('[data-led]')[0];
+      const sparks = q('[data-sparks] path');
+      const filled = q('[data-fill]');
+
+      gsap.set(drawn, { strokeDasharray: 1, strokeDashoffset: 1 });
+      gsap.set(filled, { fillOpacity: 0 });
+      gsap.set(sparks, { opacity: 0 });
+
+      gsap.timeline({ defaults: { ease: 'power4.out' } })
+        .fromTo(q('[data-entry-slice]'), { xPercent: 0 }, { xPercent: i => (i % 2 ? 105 : -105), duration: 1.08, stagger: 0.065, ease: 'power3.inOut' }, 0.08)
+        .fromTo(q('[data-hero-greeting]'), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.65, clearProps: 'clipPath' }, 0.36)
+        .fromTo(q('[data-hero-glyph]'), { yPercent: 115, rotation: 6 }, { yPercent: 0, rotation: 0, duration: 0.85, stagger: 0.045, clearProps: 'transform' }, 0.48)
+        .fromTo(q('[data-description-line]'), { yPercent: 110 }, { yPercent: 0, duration: 0.7, stagger: 0.13, clearProps: 'transform' }, 1.04)
+        .to(drawn, { strokeDashoffset: 0, duration: 1.5, stagger: 0.035, ease: 'power2.inOut' }, 0.5)
+        .to(filled, { fillOpacity: 1, duration: 0.7, stagger: 0.03, ease: 'power1.out' }, 1.35)
+        .fromTo(q('[data-scroll-hint]'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 1.9)
+        .set(q('[data-entry-slice]'), { visibility: 'hidden' }, 1.65);
+
+      // Darkness grows from the socket mouth.
+      const dark = { r: 0 };
+      let cx = 0, cy = 0, maxR = 1;
+      const measure = () => {
+        if (!alive || !hero.isConnected) return;
+        const mouth = q('[data-mouth-point]')[0];
+        if (!mouth) return;
+        const box = hero.getBoundingClientRect();
+        const m = mouth.getBoundingClientRect();
+        cx = m.left + m.width / 2 - box.left;
+        cy = m.top + m.height / 2 - box.top;
+        maxR = Math.hypot(Math.max(cx, box.width - cx), Math.max(cy, box.height - cy)) + 24;
+      };
+      const paintDark = () => {
+        if (!alive || !blackoutEl || !ringEl) return;
+        const r = dark.r * maxR;
+        blackoutEl.style.clipPath = `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+        blackoutEl.style.visibility = r > 0.5 ? 'visible' : 'hidden';
+        const size = r * 2;
+        Object.assign(ringEl.style, {
+          width: size + 'px', height: size + 'px',
+          left: cx + 'px', top: cy + 'px',
+          opacity: r > 0.5 ? String(0.55 * (1 - dark.r) ** 0.6) : '0',
+        });
+      };
+      const plugState = { dx: 0 };
+      const paintPlug = () => {
+        if (!alive || !plug) return;
+        plug.setAttribute('transform', `translate(${plugState.dx.toFixed(2)} 0)`);
+        const d = cablePath(plugState.dx);
+        cables.forEach(c => c.setAttribute('d', d));
+      };
+
+      const opening = hero.closest('[data-opening]');
+      const about = opening.querySelector('#sobre');
+      const photo = about.querySelector('[data-about-photo]');
+      gsap.set(about, { autoAlpha: 0 });
+
+      gsap.timeline({
+        scrollTrigger: {
+          id: 'opening-flight',
+          trigger: opening,
+          start: 'top top',
+          end: '+=210%',
+          pin: true,
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+          onRefresh: () => { measure(); paintDark(); },
+        },
+      })
+        .to(q('[data-scroll-hint]'), { opacity: 0, y: 8, duration: 0.08, ease: 'none' }, 0)
+        .to(plugState, { dx: PLUG_TRAVEL - 6, duration: 0.3, ease: 'power1.inOut', onUpdate: paintPlug }, 0.02)
+        .to(plugState, { dx: PLUG_TRAVEL, duration: 0.04, ease: 'power3.in', onUpdate: paintPlug }, 0.32)
+        .to(led, { attr: { fill: '#f1f1ef' }, duration: 0.03, ease: 'none' }, 0.36)
+        .fromTo(sparks, { opacity: 0, scale: 0.6, svgOrigin: '470 200' }, { opacity: 1, scale: 1, duration: 0.03, ease: 'power2.out' }, 0.36)
+        .to(sparks, { opacity: 0, duration: 0.06, ease: 'power1.in' }, 0.39)
+        .to(dark, {
+          r: 1, duration: 0.3, ease: 'power2.in',
+          onStart: measure,
+          onUpdate: paintDark,
+          onReverseComplete: paintDark,
+        }, 0.4)
+        .set(hero, { autoAlpha: 0 }, 0.72)
+        .set(about, { autoAlpha: 1 }, 0.74)
+        .fromTo(about.querySelector('h2'), { autoAlpha: 0, y: 24, clipPath: 'inset(0 0 100% 0)' }, { autoAlpha: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.26, ease: 'power3.out' }, 0.76)
+        .fromTo(photo, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.3, ease: 'power3.out' }, 0.92)
+        .fromTo(photo.querySelector('img'), { scale: 1.12, x: 16 }, { scale: 1, x: 0, duration: 0.34, ease: 'power3.out' }, 0.92)
+        .fromTo(about.querySelectorAll('p[data-about-piece]'), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.24, stagger: 0.15, ease: 'power3.out' }, 1.1)
+        .fromTo(about.querySelectorAll('a[data-about-piece]'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.18, stagger: 0.075, ease: 'power3.out' }, 1.4)
+        .fromTo(about.querySelectorAll('dl [data-about-piece]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.22, stagger: 0.09, ease: 'power3.out' }, 1.52);
+
+      measure();
+      paintDark();
+      const onResize = () => { measure(); paintDark(); };
+      window.addEventListener('resize', onResize);
+      return () => window.removeEventListener('resize', onResize);
     }, root);
-    return () => ctx.revert();
+    return () => { alive = false; ctx.revert(); };
   }, [reduced]);
-  return localize(<section ref={root} id="inicio" className={s.hero} aria-labelledby="hero-title" data-context="pessoa">
-    <LanguageSwitch/>
-    {!reduced&&<div className={s.entry} aria-hidden="true">{Array.from({length:6},(_,i)=>localize(<div key={i} data-entry-slice/>))}</div>}
-    <div className={s.layout}>
-      <div className={s.copy}>
-        <p className={s.hello} data-intro-copy data-hero-greeting>Olá, sou</p>
-        <h1 id="hero-title" aria-label="Arthur Moury"><span className={s.nameMask}><span data-name-line aria-hidden="true">{[...'Arthur'].map((letter,i)=>localize(<span className={s.nameGlyph} data-hero-glyph key={i}>{letter}</span>))}</span></span><span className={s.nameMask}><span data-name-line aria-hidden="true">{[...'Moury.'].map((letter,i)=>localize(<span className={`${s.nameGlyph} ${letter==='.'?s.period:''}`} data-hero-glyph key={i}>{letter}</span>))}</span></span></h1>
-        <p className={s.description} data-intro-copy><span className={s.descriptionMask}><span data-description-line>Entendo problemas.</span></span><span className={s.descriptionMask}><span data-description-line>Construo possibilidades.</span></span></p>
-        <a href="#sobre" className={s.aboutLink} data-intro-copy data-hero-action>Conheça meu universo<ArrowUpRight size={18}/></a>
+
+  return localize(
+    <section ref={root} id="inicio" className={s.hero} aria-labelledby="hero-title" data-context="pessoa">
+      <LanguageSwitch />
+      {!reduced && <div className={s.entry} aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div key={i} data-entry-slice />)}</div>}
+      <div className={s.layout}>
+        <div className={s.copy}>
+          <p className={s.hello} data-hero-greeting>Olá, sou</p>
+          <h1 id="hero-title" aria-label="Arthur Moury">
+            <span className={s.nameMask}><span data-name-line aria-hidden="true">{[...'Arthur'].map((letter, i) => <span className={s.nameGlyph} data-hero-glyph key={i}>{letter}</span>)}</span></span>
+            <span className={s.nameMask}><span data-name-line aria-hidden="true">{[...'Moury.'].map((letter, i) => <span className={`${s.nameGlyph} ${letter === '.' ? s.period : ''}`} data-hero-glyph key={i}>{letter}</span>)}</span></span>
+          </h1>
+          <p className={s.description}>
+            <span className={s.descriptionMask}><span data-description-line>Entendo problemas.</span></span>
+            <span className={s.descriptionMask}><span data-description-line>Construo possibilidades.</span></span>
+          </p>
+        </div>
+        <div className={s.stage} data-hero-stage><PlugDrawing /></div>
       </div>
-      <div className={s.stage} data-hero-stage aria-hidden="true"/>
-    </div>
-    <Fold reduced={reduced} flightRef={flightRef}/>
-    <div className={s.horizon} aria-hidden="true"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path data-horizon d="M0 62C280 0 430 100 720 48S1160 0 1440 62V100H0Z"/></svg></div>
-  </section>);
+      {!reduced && <p className={s.scrollPrompt} data-scroll-hint><span>Role a página</span><i aria-hidden="true" /></p>}
+      <div ref={blackout} className={s.blackout} aria-hidden="true" />
+      <div ref={ring} className={s.blackoutRing} aria-hidden="true" />
+    </section>
+  );
 }

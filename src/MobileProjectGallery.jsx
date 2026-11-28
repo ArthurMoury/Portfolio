@@ -29,7 +29,7 @@ export default function MobileProjectGallery({reduced}){
   <div className={s.heading}><h2 id="projects-title"><span data-project-heading-line>Minha bagagem</span><span data-project-heading-line>em projetos.</span></h2></div>
   <div ref={rail} className={s.rail} role="region" aria-roledescription={en?'carousel':'carrossel'} aria-label={en?'Project gallery':'Galeria de projetos'}>
    {projects.map((p,i)=><button ref={node=>{covers.current[i]=node;}} key={p.id} id={'projeto-'+p.id} className={s.card} data-mobile-project={p.id} aria-label={(en?'Open project: ':'Abrir projeto: ')+t(p.name)} onClick={()=>setSelected(i)}>
-    <span className={s.image}><img src={p.image} alt={p.imageType+': '+p.name} width="1280" height="800" loading={i<2?'eager':'lazy'} draggable={false}/><span className={s.openIcon} aria-hidden="true"><ArrowUpRight size={20}/></span></span>
+    <span className={s.image}><img src={p.image} decoding="async" alt={p.imageType+': '+p.name} width="1280" height="800" loading="eager" draggable={false}/><span className={s.openIcon} aria-hidden="true"><ArrowUpRight size={20}/></span></span>
     <span className={s.identity}><span><small>{p.topic}</small><strong>{p.name}</strong></span><span className={s.number}>{String(i+1).padStart(2,'0')}</span></span>
    </button>)}
   </div>

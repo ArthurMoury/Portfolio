@@ -53,13 +53,24 @@ function DesktopProjectGallery({ reduced }) {
       const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       const arrival = { progress: 0 };
       let entranceTween;
-      let visible = false, ticking = false, elapsed = 0, _waveTime = 0;
+      let visible = false, near = false, ticking = false, _waveTime = 0;
       const setCovers = covers.map(cover => gsap.quickSetter(cover, 'css'));
       const setFeatures = features.map(feature => gsap.quickSetter(feature, 'css'));
       const setDetails = details.map(detail => gsap.quickSetter(detail, 'css'));
       const setWashes = washes.map(wash => gsap.quickSetter(wash, 'opacity'));
       const setCopyParts = copyParts.map(parts => parts.map(part => gsap.quickSetter(part, 'css')));
       section.dataset.showcase = 'true';
+
+      // Pre-decode project images ahead of scroll so fast entry never stalls on rasterization.
+      const warmImages = () => {
+        section.querySelectorAll('img').forEach(img => {
+          if (img.loading === 'lazy') img.loading = 'eager';
+          img.decode?.().catch(() => {});
+        });
+      };
+      const idleId = window.requestIdleCallback
+        ? window.requestIdleCallback(warmImages, { timeout: 1200 })
+        : setTimeout(warmImages, 250);
 
       function measure() {
         inset = document.querySelector('header')?.offsetHeight || 72;
@@ -167,14 +178,15 @@ function DesktopProjectGallery({ reduced }) {
           const readingY = mobile
             ? Math.max(height * (height < 700 ? .89 : .84), textFloor + 18 + tileHeight / 2 + diagonalReach)
             : height * .87;
-          const ripple = Math.sin(centerX / width * Math.PI * 1.6 - _waveTime * .9) * wave.get() * (1 - focus * .85);
-          const centerY = restY + (readingY - restY) * focus + (width / 2 - centerX) * slope + ripple * Math.min(mobile ? 42 : 115, height * .14);
+          const settled = ease(arrival.progress);
+          const ripple = Math.sin(centerX / width * Math.PI * 1.6 - _waveTime * .9) * wave.get() * settled * (1 - focus * .85);
+          const centerY = restY + (readingY - restY) * focus + (width / 2 - centerX) * slope + ripple * Math.min(mobile ? 42 : 95, height * .12);
           const faceScale = scale * (.84 + .16 * birth);
           setCovers[i]({
             x: centerX - coverWidth / 2 - faceBounds.dx * faceScale,
             y: centerY - coverHeight / 2 - faceBounds.dy * faceScale,
-            scale: faceScale, opacity: birth, z: ripple * (mobile ? 35 : 100),
-            rotationX: ripple * 8, rotationY: ripple * -10, rotationZ: ripple * 3,
+            scale: faceScale, opacity: birth, z: ripple * (mobile ? 35 : 85),
+            rotationX: ripple * 7, rotationY: ripple * -9, rotationZ: ripple * 2.5,
             transformPerspective: 1600,
           });
           const featureScale = featureFit * (.94 + .06 * zoom);
@@ -204,26 +216,24 @@ function DesktopProjectGallery({ reduced }) {
       }
       function tick(_time, delta) {
         _waveTime = _time;
-        section.dataset.wave = wave.get().toFixed(4);
-        const step = Math.min(delta, 64);
+        const currentWave = wave.get();
+        section.dataset.wave = currentWave.toFixed(4);
+        const step = Math.min(delta, 50);
         if (!navigation && !pointer?.dragged && keyboardFocus < 0) {
           flow -= angularVelocity * step / 1000;
           angularVelocity *= Math.exp(-step / 350);
-          flow = gsap.utils.wrap(0, cards.length, flow + step / 1000 * (1 / 4.8 + wave.get() * .45) * (1 - currentFocus * .45));
+          flow = gsap.utils.wrap(0, cards.length, flow + step / 1000 * (1 / 4.8 + currentWave * .42) * (1 - currentFocus * .45));
         }
-        elapsed += step;
-        if (elapsed < (mobile ? 32 : 16)) return;
-        elapsed = 0;
         render();
       }
       function syncPlayback() {
-        const shouldPlay = visible && !document.hidden;
+        const shouldPlay = (visible || near) && !document.hidden;
         if (shouldPlay === ticking) return;
         ticking = shouldPlay;
         if (ticking) {
           gsap.ticker.add(tick);
           if (!entranceTween) {
-            entranceTween = gsap.to(arrival, { progress: 1, duration: 1.4, ease: 'power2.out', onUpdate: render });
+            entranceTween = gsap.to(arrival, { progress: 1, duration: 1.05, ease: 'power2.out', onUpdate: render });
           } else entranceTween.resume();
         }
         else {
@@ -231,12 +241,19 @@ function DesktopProjectGallery({ reduced }) {
           entranceTween?.pause();
         }
       }
+      // Start warming and entering well before fast scroll reaches the gallery.
+      const warmup = new IntersectionObserver(entries => {
+        near = entries.at(-1).isIntersecting;
+        if (near) warmImages();
+        syncPlayback();
+      }, { rootMargin: '850px 0px' });
       const visibility = new IntersectionObserver(entries => {
         visible = entries.at(-1).isIntersecting;
         syncPlayback();
-      });
+      }, { rootMargin: '120px 0px' });
       document.addEventListener('visibilitychange', syncPlayback);
       measure();
+      warmup.observe(viewport);
       visibility.observe(viewport);
       function alignStage(animated) {
         const top = window.scrollY + viewport.getBoundingClientRect().top - inset;
@@ -424,6 +441,9 @@ function DesktopProjectGallery({ reduced }) {
       window.addEventListener('resize', resize);
       return () => {
         disposed = true;
+        if (window.cancelIdleCallback) window.cancelIdleCallback(idleId);
+        else clearTimeout(idleId);
+        warmup.disconnect();
         visibility.disconnect();
         entranceTween?.kill();
         navigationTween?.kill();
@@ -484,17 +504,18 @@ function DesktopProjectGallery({ reduced }) {
     <p id="gallery-help" className={s.visuallyHidden}>Arraste para os lados para explorar os projetos. Use as setas para navegar e Enter para abrir um projeto.</p>
     <div className={s.stage} ref={stage} aria-describedby="gallery-help">
       <button type="button" className={s.close} data-gallery-close onClick={() => seek.current?.(-1)} aria-label="Fechar projeto"><X size={16}/><span>Voltar à galeria</span></button>
+      <div className={s.railMask}>
       {projects.map((project, index) => <article key={project.id} id={'projeto-' + project.id}
         data-project={project.id} className={s.project} style={{ '--project-tint': themes[index] }}
         aria-labelledby={'project-title-' + project.id}>
         <div className={s.wash} data-project-wash aria-hidden="true" />
         <div className={s.rail} data-project-rail><button type="button" data-cover className={s.cover}
           aria-label={t('Ver projeto') + ': ' + t(project.name)} onClick={event => show(index, event)}>
-          <span className={s.face} data-project-face><img draggable={false} src={project.image} alt={project.imageType + ': ' + project.name}
-            loading={index < 2 ? 'eager' : 'lazy'} width="1280" height="720" /><span className={s.planeMeta} aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span><span data-plane-label>{project.name}</span></span></span>
+          <span className={s.face} data-project-face><img draggable={false} decoding="async" src={project.image} alt={project.imageType + ': ' + project.name}
+            loading="eager" width="1280" height="720" /><span className={s.planeMeta} aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span><span data-plane-label>{project.name}</span></span></span>
         </button></div>
         <div className={s.feature} data-project-feature aria-hidden="true">
-          <span className={s.face} data-project-face><img draggable={false} src={project.image} alt="" loading="lazy" width="1280" height="720" /></span>
+          <span className={s.face} data-project-face><img draggable={false} decoding="async" src={project.image} alt="" loading="eager" width="1280" height="720" /></span>
         </div>
         <div className={s.information}>
           <div className={s.copy} data-project-detail>
@@ -516,6 +537,7 @@ function DesktopProjectGallery({ reduced }) {
           </div>
         </div>
       </article>)}
+      </div>
     </div>
   </section>);
 }

@@ -116,7 +116,7 @@ export const projects = [
     "implementation": [
       {
         "label": "Aplicação",
-        "text": "React e Vite na web; Node.js e Express na API."
+        "text": "React e Vite na web. Node.js e Express na API."
       },
       {
         "label": "Outras interfaces",
@@ -190,7 +190,7 @@ export const projects = [
       },
       {
         "label": "Dados e validação",
-        "text": "Scripts em Node.js e Python para dados públicos; testes unitários e de navegador com Playwright."
+        "text": "Scripts em Node.js e Python para dados públicos. Testes unitários e de navegador com Playwright."
       }
     ]
   },
@@ -250,11 +250,11 @@ export const projects = [
       },
       {
         "label": "Experiência 3D",
-        "text": "Three.js para mesa e peças; GSAP para as animações."
+        "text": "Three.js para mesa e peças. GSAP para as animações."
       },
       {
         "label": "Multiplayer e qualidade",
-        "text": "PeerJS para comunicação entre jogadores; Vitest e jsdom nos testes."
+        "text": "PeerJS para comunicação entre jogadores. Vitest e jsdom nos testes."
       }
     ]
   }

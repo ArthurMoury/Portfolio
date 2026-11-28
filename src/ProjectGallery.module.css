@@ -15,6 +15,7 @@
 .face { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 7px; transform-origin: center; backface-visibility: hidden; }
 .feature { display: none; }
 .rail { display: contents; }
+.railMask { display: contents; }
 .copy { padding-top: 24px; }
 .topic { color: var(--project-tint); font-size: 12px; margin-bottom: 14px; }
 .copy h3 { font: 450 clamp(2rem, 3.2vw, 3.3rem)/1.05 Sora, sans-serif; letter-spacing: -.045em; max-width: 16ch; }
@@ -41,20 +42,21 @@
 }
 [data-showcase] .stage[data-dragging] { cursor: grabbing; }
 [data-showcase] .stage[data-dragging] .cover { cursor: grabbing; }
-[data-showcase] .project { position: absolute; inset: 0; padding: 0; pointer-events: none; }
-[data-showcase] .rail {
+[data-showcase] .railMask {
   display: block; position: absolute; inset: calc(-1 * var(--rail-bleed)) 0;
-  overflow: clip;
+  overflow: clip; pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--rail-bleed), #000 calc(100% - var(--rail-bleed)), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 var(--rail-bleed), #000 calc(100% - var(--rail-bleed)), transparent);
 }
+[data-showcase] .project { position: absolute; inset: var(--rail-bleed) 0; padding: 0; pointer-events: none; }
+[data-showcase] .rail { display: contents; }
 [data-showcase] .wash { display: block; position: absolute; inset: 0; background: radial-gradient(ellipse 78% 46% at 38% 50%, var(--project-tint), transparent 100%); opacity: 0; }
 [data-showcase] .cover {
-  position: absolute; top: var(--rail-bleed); left: 0; width: var(--cover-width); height: var(--cover-height);
+  position: absolute; top: 0; left: 0; width: var(--cover-width); height: var(--cover-height);
   aspect-ratio: auto; transform-origin: center; pointer-events: none; overflow: visible; border-radius: 0;
-  cursor: grab;
+  cursor: grab; will-change: transform, opacity;
 }
-[data-showcase] .cover .face { pointer-events: auto; }
+[data-showcase] .cover .face { pointer-events: auto; will-change: transform; }
 [data-showcase] .feature {
   display: block; position: absolute; top: 0; left: 0;
   width: var(--cover-width); height: var(--cover-height); overflow: visible;
