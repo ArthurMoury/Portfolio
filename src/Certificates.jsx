@@ -1,10 +1,11 @@
-import { localize } from './i18n';
+import { localize, t } from './i18n';
 import { useEffect, useRef, useState } from 'react';
 import { LazyMotion, domAnimation, m, useAnimationFrame, useMotionValue, useScroll, useTransform } from 'motion/react';
 import { ScanLine } from 'lucide-react';
 import { certificates } from './data/certificates';
 import s from './Certificates.module.css';
-import CertificateMorph from './CertificateMorph';
+
+import BlurText from './components/react-bits/BlurText';
 
 function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpen }) {
   const root = useRef(null), viewport = useRef(null), group = useRef(null);
@@ -25,7 +26,7 @@ function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpe
     return () => { observer.disconnect(); resize.disconnect(); document.removeEventListener('visibilitychange', visibility); };
   }, [reduced, x]);
   useAnimationFrame((_, delta) => {
-    if (!reduced && visible.current && activeTab.current && !focused && !modalOpen && !drag.current && root.current?.dataset.morphActive !== 'true' && root.current?.style.getPropertyValue('--morph-ink') !== '0') x.set(wrap(x.get() - Math.min(delta, 48) * (reverse ? -.03 : .033)));
+    if (!reduced && visible.current && activeTab.current && !focused && !modalOpen && !drag.current) x.set(wrap(x.get() - Math.min(delta, 48) * (reverse ? -.03 : .033)));
   });
   const focus = (event, index) => {
     if (!event.target.matches(':focus-visible')) return;
@@ -36,7 +37,8 @@ function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpe
       x.set(-Math.max(0, offset - (viewport.current.clientWidth - card.offsetWidth) / 2));
     }
   };
-  const open = certificate => onOpen({ image: certificate.image, title: certificate.title, caption: certificate.issuer, url: certificate.redacted ? undefined : certificate.url });
+  const open = (certificate, trigger) => onOpen({ image: certificate.image, title: certificate.title, caption: certificate.issuer,
+    width: certificate.width, height: certificate.height, trigger, url: certificate.redacted ? undefined : certificate.url });
   const pointerDown = event => {
     if (reduced) return;
     dragged.current = false;
@@ -49,7 +51,7 @@ function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpe
   };
   const endDrag = () => { drag.current = null; };
   const card = (certificate, index, duplicate = false) => localize(<m.button key={certificate.id} type="button" className={s.card} tabIndex={duplicate ? -1 : 0}
-    aria-label={`Ampliar certificado: ${certificate.title}`} onFocus={e => focus(e, index)} onClick={() => open(certificate)}
+    aria-label={`Ampliar certificado: ${certificate.title}`} onFocus={e => focus(e, index)} onClick={e => open(certificate, e.currentTarget)}
     whileTap={reduced ? undefined : { scale:1.04 }} whileHover={reduced ? undefined : { scale: 1.09, y: -12, rotate: index % 2 ? 1 : -1 }} whileFocus={reduced ? undefined : { scale: 1.07, y: -10 }}
     transition={{ duration: .38, ease: [.22, 1, .36, 1] }}>
     <span className={s.document}><img src={certificate.thumbnail} alt={`Certificado de Arthur Moury: ${certificate.title}`} width={certificate.width} height={certificate.height} loading="lazy" draggable="false"/><span className={s.expand}><ScanLine size={17}/></span></span>
@@ -64,7 +66,6 @@ function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpe
         {!reduced && <div className={s.group} aria-hidden="true">{items.map((certificate, index) => card(certificate, index, true))}</div>}
       </m.div>
     </m.div>
-    {reverse && !reduced && <CertificateMorph host={root}/>}
   </div>);
 }
 
@@ -73,8 +74,7 @@ const experiences=certificates.filter(c=>experienceTitles.test(c.title));
 const development=certificates.filter(c=>!experienceTitles.test(c.title));
 export default function Certificates({ reduced, onOpen, modalOpen }) {
   return localize(<LazyMotion features={domAnimation}><section id="certificados" className={s.section} aria-labelledby="certificates-title" data-context="faculdade">
-    <div className={s.handoff} data-career-cert-handoff aria-hidden="true"><span data-career-cert-mist/><span data-career-cert-glow/></div>
-    <div className={s.heading}><h2 id="certificates-title">Certificados</h2><div className={s.carouselTools}><a className={s.driveLink} href="https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk" target="_blank" rel="noreferrer noopener">Ver pasta no Drive</a></div></div>
+    <div className={s.heading}><h2 id="certificates-title">{reduced ? t('Certificados') : <BlurText text={t('Certificados')} animateBy="letters" direction="bottom" distance={24} delay={32} stepDuration={.3}/>}</h2><div className={s.carouselTools}><a className={s.driveLink} href="https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk" target="_blank" rel="noreferrer noopener">Ver pasta no Drive</a></div></div>
     <CertificateRow items={experiences} label="IA, nuvem e experiências" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen}/>
     <CertificateRow items={development} reverse label="Programação e dados" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen}/>
   </section></LazyMotion>);

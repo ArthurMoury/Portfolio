@@ -1,19 +1,19 @@
 import { localize, setLanguage, t, useLanguage } from './i18n';
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, X, Menu, Mail, Copy, MapPin, ScanLine, FileDown } from 'lucide-react';
-import { chapters, profile } from './data/portfolio';
+import { lazy, Suspense, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Check, X, Menu, Mail, Copy, MapPin, FileDown } from 'lucide-react';
+import { profile } from './data/portfolio';
 import { usePageMotion, useReducedMotion } from './motion';
 import s from './App.module.css';
 import LanguageSwitch from './LanguageSwitch';
 import KineticHero from './KineticHero';
 import Certificates from './Certificates';
-import PracticeLab from './PracticeLab';
 import FooterSignature from './FooterSignature';
 import SubjectSelect from './SubjectSelect';
-import TextReveal from './TextReveal';
 import ProjectGallery from './ProjectGallery';
 import Github from './GithubIcon';
-import CareerMorph from './CareerMorph';
+import Career from './Career';
+
+const GlowCursor = lazy(() => import('./components/react-bits/GlowCursor'));
 
 const external = { target: '_blank', rel: 'noreferrer noopener' };
 
@@ -47,7 +47,7 @@ function Navigation({ activeSection, visible }) {
   return localize(<header inert={!visible} className={`${s.navigation} ${visible?s.navigationVisible:''}`} onKeyDown={keys}>
     <div className={`${s.container} ${s.navInner}`}>
       <a className={s.navHome} href="#inicio" aria-label="Voltar ao início"><img draggable={false} src="/images/arthur-profile.webp" alt="" width="32" height="32"/><span>Arthur Moury</span></a>
-      <nav id="site-menu" className={`${s.navLinks} ${open?s.navOpen:''}`} aria-label="Navegação principal">{[['sobre','Quem sou'],['projetos','Projetos'],['trajetoria','Trajetória'],['certificados','Certificados'],['processo','Na prática']].map(([id,label])=>localize(<a key={id} href={`#${id}`} onClick={close} aria-current={activeSection===id?'location':undefined}>{label}</a>))}</nav>
+      <nav id="site-menu" className={`${s.navLinks} ${open?s.navOpen:''}`} aria-label="Navegação principal">{[['sobre','Quem sou'],['projetos','Projetos'],['trajetoria','Trajetória'],['certificados','Certificados']].map(([id,label])=>localize(<a key={id} href={`#${id}`} onClick={close} aria-current={activeSection===id?'location':undefined}>{label}</a>))}</nav>
       <div className={s.navActions}><LanguageSwitch/><a href="#contato" onClick={close} className={s.navContact} aria-label="Vamos conversar" aria-current={activeSection==='contato'?'location':undefined}><span>Vamos conversar</span><ArrowUpRight size={16} /></a><button ref={menu} className={s.menuButton} aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="site-menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
     </div>
   </header>);
@@ -65,19 +65,8 @@ function About() {
   </div></section>);
 }
 
-function Career({ onOpen, activeChapter, reduced, onChapterChange }) {
-  const stage=useRef(null);
-  return localize(<section id="trajetoria" data-career-story className={s.career} aria-labelledby="career-title"><div className={s.container}>
-    <div className={s.careerIntro}><h2 id="career-title"><TextReveal text="Trajetória"/></h2></div>
-    <div className={s.careerGrid} data-career-grid><div className={s.careerScene} data-career-scene><div className={s.chapterList}>{chapters.map((c,i)=>localize(<article id={`capitulo-${c.id}`} key={c.id} className={`${s.chapter} ${i===activeChapter?s.chapterActive:''}`} data-chapter={i} data-context={c.context}>
-      <span className={s.chapterMarker} data-career-date>{c.marker}</span><p className={s.organization} data-career-org><TextReveal text={c.organization}/></p><h3 data-career-title><TextReveal text={c.title}/></h3><p className={s.chapterRole} data-career-role>{c.role}</p><p className={s.chapterText} data-career-copy><TextReveal text={c.story}/></p>{c.client&&<div className={s.chapterClient} data-career-client><span>Cliente</span><img draggable={false} src={c.clientLogo} alt={`Logo de ${c.client}`} width="100" height="50" loading="lazy"/></div>}{c.flow&&<ol className={s.careerFlow}>{c.flow.map((step,index)=><li key={step}>{index>0&&<ArrowRight size={14} aria-hidden="true"/>}{step}</li>)}</ol>}{c.stack&&!c.flow&&<p className={s.chapterStack} data-career-stack><span>Tecnologias</span><TextReveal text={c.stack}/></p>}{c.site&&<a className={s.textLink} data-career-link href={c.site} {...external}>Documentação no Google Sites<ArrowUpRight size={16}/></a>}
-      <div className={s.chapterMobile} data-chapter-mobile data-image-fit={c.fit} style={{'--chapter-bg':c.background}}><button onClick={()=>onOpen({image:c.image,title:c.organization,caption:''})} aria-label={`Ampliar imagem de ${c.organization}`}><img draggable={false} src={c.image} alt={c.caption} width="1260" height="710" loading="lazy"/>{c.brandImage&&<img draggable={false} className={s.chapterBrand} src={c.brandImage} alt="CESAR School" width="70" height="70"/>}<ScanLine size={20}/></button></div>
-    </article>))}</div><aside ref={stage} className={s.careerStage} aria-label="Visuais da trajetória"><div className={s.chapterImages}>{chapters.map((c,i)=>localize(<button key={c.id} className={s.chapterVisual} data-image-fit={c.fit} style={{'--chapter-bg':c.background}} data-chapter-visual={i} data-active={activeChapter===i} onClick={()=>onOpen({image:c.image,title:c.organization,caption:''})} tabIndex={activeChapter===i?0:-1} aria-hidden={activeChapter!==i} aria-label={`Ampliar imagem: ${c.caption}`}><img draggable={false} src={c.image} alt={c.caption} width="1260" height="710" loading="lazy"/>{c.brandImage&&<img draggable={false} className={s.chapterBrand} src={c.brandImage} alt="CESAR School" width="70" height="70"/>}</button>))}</div></aside><CareerMorph reduced={reduced} onChapterChange={onChapterChange}/></div></div>
-  </div></section>);
-}
-
 function Curriculum() {
-  return localize(<section id="curriculo" className={s.curriculum} data-context="pessoa"><div className={`${s.container} ${s.curriculumInner}`}><FileDown size={46} strokeWidth={1.2}/><div><h2>Currículo</h2><p>Formação e experiência em PDF.</p></div><LinkButton href="/Arthur-Moury-CV.pdf" {...external}>Abrir currículo</LinkButton></div></section>);
+  return localize(<section id="curriculo" className={s.curriculum} data-context="pessoa"><div className={`${s.container} ${s.curriculumInner}`}><FileDown aria-hidden="true" size={46} strokeWidth={1.2}/><div><h2>Currículo</h2><p>Formação e experiência em PDF.</p></div><LinkButton href="/Arthur-Moury-CV.pdf" {...external}>Abrir currículo</LinkButton></div></section>);
 }
 
 function Contact({ reduced }) {
@@ -109,12 +98,19 @@ function Contact({ reduced }) {
       <button className={s.button} type="submit">Preparar e-mail<ArrowUpRight size={19} /></button>
       <div className={s.formStatus} aria-live="polite">{Object.values(errors).some(Boolean) && <p>Confira os campos indicados para continuar.</p>}{draft && <div className={s.draft}><strong><Check size={17} /> Mensagem pronta para revisar.</strong><p>Abra seu aplicativo e envie quando estiver tudo certo.</p><div><a href={`mailto:${profile.email}?subject=${encodeURIComponent(`[${t('Portfólio')}] ${draft.subject}`)}&body=${encodeURIComponent(draft.body)}`} className={s.textLink}>Abrir meu e-mail<ArrowUpRight size={16} /></a><button type="button" onClick={copy}><Copy size={15} /> Copiar mensagem</button></div></div>}{copyStatus && <p>{copyStatus}</p>}</div>
     </form></div>
-    <footer className={`${s.container} ${s.footer}`}><div className={s.footerTop}><FooterSignature reduced={reduced}/><nav aria-label="Navegação do rodapé"><a href="#sobre">Quem sou</a><a href="#trajetoria">Trajetória</a><a href="#projetos">Projetos</a><a href={reduced?'/?motion=full':'/?motion=reduce'}>{reduced?'Versão com animações':'Reduzir animações'}</a></nav></div><div className={s.footerBottom}><span>© 2026 Arthur Moury</span><a href="#inicio">Voltar ao início <ArrowUpRight size={14}/></a></div></footer>
+    <footer className={`${s.container} ${s.footer}`}><div className={s.footerTop}><FooterSignature reduced={reduced}/><nav aria-label="Navegação do rodapé"><a href="#sobre">Quem sou</a><a href="#trajetoria">Trajetória</a><a href="#projetos">Projetos</a></nav></div><div className={s.footerBottom}><span>© 2026 Arthur Moury</span><a href="#inicio">Voltar ao início <ArrowUpRight size={14}/></a></div></footer>
   </section>);
 }
 
-function ImageDialog({ value, onClose }) {
-  const dialog = useRef(null);
+function ImageDialog({ value, onClose, reduced }) {
+  const dialog = useRef(null), zoom = useRef(null);
+  function close() {
+    const animation=zoom.current;
+    if(!animation || reduced) { onClose(); return; }
+    if(animation.playbackRate<0)return;
+    animation.onfinish=onClose;
+    animation.reverse();
+  }
   const containFocus = e => {
     if(e.key !== 'Tab') return;
     const focusable = [...dialog.current.querySelectorAll('button, a[href], [tabindex="0"]')];
@@ -123,23 +119,35 @@ function ImageDialog({ value, onClose }) {
     if(e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if(!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     if(!value) return;
-    const previous = document.activeElement;
+    const previous = value.trigger || document.activeElement;
     const d = dialog.current;
+    const source = previous.querySelector('img')?.getBoundingClientRect();
     d.showModal();
     const oldOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { d.close(); document.body.style.overflow = oldOverflow; previous?.focus(); };
-  }, [value]);
-  return localize(<dialog ref={dialog} className={s.dialog} aria-labelledby="image-dialog-title" onKeyDown={containFocus} onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if(e.target === e.currentTarget) onClose(); }}>{value && <div className={s.dialogContent}><div className={s.dialogHeader}><h2 id="image-dialog-title">{value.title}</h2><button autoFocus onClick={onClose} aria-label="Fechar ampliação"><X size={24} /></button></div><img draggable={false} src={value.image} alt={value.caption || value.title} /><p>{value.caption}</p>{value.url && <a className={s.textLink} href={value.url} {...external}>Ver original no Drive<ArrowUpRight size={16}/></a>}</div>}</dialog>);
+    if(!reduced && source?.width && d.animate) {
+      const target=d.getBoundingClientRect();
+      const x=source.left+source.width/2-target.left-target.width/2;
+      const y=source.top+source.height/2-target.top-target.height/2;
+      zoom.current=d.animate([
+        {transform:`translate(${x}px, ${y}px) scale(${Math.min(.88,source.width/target.width)})`,opacity:.3},
+        {transform:'none',opacity:1},
+      ],{duration:340,easing:'cubic-bezier(.22,.68,.14,1)',fill:'both'});
+    }
+    return () => {
+      if(zoom.current){zoom.current.onfinish=null;zoom.current.cancel();zoom.current=null;}
+      d.close(); document.body.style.overflow=oldOverflow; previous?.focus({preventScroll:true});
+    };
+  }, [value, reduced]);
+  return localize(<dialog ref={dialog} className={s.dialog} aria-labelledby="image-dialog-title" onKeyDown={containFocus} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if(e.target === e.currentTarget) close(); }}>{value && <div className={s.dialogContent}><div className={s.dialogHeader}><h2 id="image-dialog-title">{value.title}</h2><button autoFocus onClick={close} aria-label="Fechar ampliação"><X size={24} /></button></div><img draggable={false} src={value.image} width={value.width} height={value.height} alt={value.caption || value.title} /><p>{value.caption}</p>{value.url && <a className={s.textLink} href={value.url} {...external}>Ver original no Drive<ArrowUpRight size={16}/></a>}</div>}</dialog>);
 }
 
 
 export default function App() {
   const root=useRef(null);
   const reduced=useReducedMotion();
-  const [activeChapter,setActiveChapter]=useState(0);
   const [activeSection,setActiveSection]=useState('inicio');
   const [image,setImage]=useState(null);
   const language=useLanguage();
@@ -153,9 +161,13 @@ export default function App() {
   useLayoutEffect(()=>{
     if(ready && !location.hash) document.getElementById('hero-title')?.focus({preventScroll:true});
   },[ready]);
-  usePageMotion(root,reduced,setActiveChapter,setActiveSection,ready,language);
+  usePageMotion(root,reduced,setActiveSection,ready,language);
   return localize(<div ref={root} className={s.app} data-reduced-motion={reduced} data-intro-locked={!ready}>
     <a hidden={!ready} className={s.skipLink} href="#sobre">Pular para informações pessoais</a>
+    {!reduced && <Suspense fallback={null}><GlowCursor aria-hidden="true"
+      style={{ position:'fixed', inset:0, zIndex:30, pointerEvents:'none', mixBlendMode:'screen' }}
+      color="#d4d8dc" secondaryColor="#88929b" intensity={.8} trailWidth={2.4}
+      linger={.65} glow={.72} quality="low" maxDevicePixelRatio={1} clickBurst={false}/></Suspense>}
     <Navigation activeSection={activeSection} visible={ready}/>
     <main>
       <div className={s.opening} data-opening>
@@ -166,19 +178,18 @@ export default function App() {
         <div className={s.sectionTransition} data-section-transition aria-hidden="true">
           <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
             <defs><linearGradient id="about-gallery-surface" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#34363d"/><stop offset="48%" stopColor="#202328"/><stop offset="100%" stopColor="#101214"/>
+              <stop offset="0%" stopColor="#34363d"/><stop offset="48%" stopColor="#202328"/><stop offset="100%" stopColor="#0b0d10"/>
             </linearGradient></defs>
             <path fill="url(#about-gallery-surface)" data-transition-surface d="M0 160Q720 -100 1440 160V200H0Z"/>
           </svg>
         </div>
         <ProjectGallery reduced={reduced}/>
-        <Career reduced={reduced} onOpen={setImage} activeChapter={activeChapter} onChapterChange={setActiveChapter}/>
+        <Career reduced={reduced}/>
         <Certificates reduced={reduced} onOpen={setImage} modalOpen={!!image}/>
-        <PracticeLab reduced={reduced}/>
         <Curriculum/>
         <Contact reduced={reduced}/>
       </Fragment>}
     </main>
-    <ImageDialog value={image} onClose={()=>setImage(null)}/>
+    <ImageDialog value={image} reduced={reduced} onClose={()=>setImage(null)}/>
   </div>);
 }

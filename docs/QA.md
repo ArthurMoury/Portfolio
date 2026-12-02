@@ -154,3 +154,36 @@ Referências públicas: [Motion Parallax](https://motion.dev/examples/react-para
 - Emulação de toque pelo Chrome: arraste horizontal altera o trilho sem abrir detalhes; gesto vertical continua a rolagem da página. Morph dos certificados entrega o título normalmente. Regressão desktop aprovada para galeria, detalhes e seletor PT/EN.
 - Renderer mobile com 72 segmentos e matcap gerado em canvas, sem captura PMREM, pixel ratio limitado a 1 e preparação antes da cena entrar. A versão desktop conserva seu material e iluminação. Capturas revisadas; conteúdo e build aprovados.
 - Limite da validação: emulação de viewport/toque no Chrome, sem aparelhos físicos. A tentativa de WebKit neste Mac falhou na criação da página por incompatibilidade entre o navegador de testes macOS 14 e o protocolo Playwright (Unknown setting: PushAPIEnabled), antes de carregar o site; Safari não foi considerado validado.
+
+## Revisão de UX para compartilhar o portfólio em 1 de dezembro de 2026
+
+O percurso começa no link de um post e termina quando a pessoa entende um projeto e encontra o contato de Arthur. A hipótese de público inclui colegas de tecnologia e recrutadores que abrem o link pelo celular.
+
+| Prioridade | O que aconteceu na navegação | Ajuste na branch de testes |
+| --- | --- | --- |
+| Alta | Ao abrir Cortech no desktop, o endereço continuava em `#projetos`. Compartilhar esse endereço levava à galeria. No celular, a mesma ação já identificava o projeto. | Cada projeto agora abre por endereço próprio nas duas telas. Voltar fecha o detalhe e Avançar o reabre. Um link recebido abre o projeto escolhido logo após a escolha de idioma. |
+| Alta | A trajetória exibia o efeito de partículas no desktop. Em 390 px, o canvas ficava oculto e os seis capítulos apareciam com imagens estáticas. | Uma parede de fotos em perspectiva acompanha a rolagem e aproxima a imagem de cada capítulo. No celular, o título fica ao lado da foto e o relato vem abaixo. Capítulos longos ganham espaço de rolagem para leitura. [W3C sobre reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow) |
+| Média | A segunda volta do carrossel móvel mostrava FreeSB como item 09 em uma galeria de sete projetos. A capa de Cortech também cortava palavras nas laterais. | O índice identifica os oito projetos pelo número e pelo nome. Na galeria em anel, cada capa exibe a marca inteira do projeto. O detalhe abre a captura inteira e as demais capas continuam girando ao fundo. |
+| Média | Reduzir animações pelo rodapé carregava a página novamente. Isso interrompia a leitura ou o preenchimento do contato. | A navegação e o rodapé tiveram o botão de pausa removido. O modo de movimento reduzido atende à preferência de acessibilidade do visitante. [W3C sobre controle de animações](https://www.w3.org/WAI/tutorials/carousels/animations/) |
+| Média | A prévia usava um endereço relativo e o arquivo indicado como PNG continha uma imagem JPEG. | O HTML traz endereço absoluto, dimensões e texto alternativo. A capa em PNG de 1200 × 630 mostra o monitor real da abertura. [Documentação Open Graph](https://ogp.me/) |
+
+### Referências de portfólio
+
+Bruno Simon oferece um mesmo mundo 3D com controles próprios para toque e teclado. Aqui, a rolagem controla o percurso das fotos da trajetória nos dois formatos. A trajetória segue diretamente para os certificados após a remoção da seção do rosto 3D. [Portfólio de Bruno Simon](https://bruno-simon.com/)
+
+Brittany Chiang torna cada projeto identificável pelo nome, pela descrição e pelo acesso ao trabalho. Essa organização orientou a decisão de deixar a capa legível e dar a cada projeto uma entrada direta pelo link do post. [Portfólio de Brittany Chiang](https://brittanychiang.com/)
+
+As três colunas descem continuamente. O enquadramento mais aberto mostra o mural antes de cada foto se aproximar para acompanhar o relato. [Drift Wall do React Bits](https://reactbits.dev/components/drift-wall)
+
+A descrição do projeto abre sobre a posição de leitura. A entrada dos certificados usa o título animado como transição. [Blur Text do React Bits](https://reactbits.dev/text-animations/blur-text)
+
+### Verificação local
+
+- A passagem do anel para a parede, o zoom dos seis capítulos e a leitura dos textos foram verificados no Chrome em 1280 × 840, 390 × 844, 320 × 568 e 844 × 390. Em 360 × 740, a preferência por movimento reduzido apresentou os capítulos em sequência e preservou o link direto para a Gaita Hero.
+- No Chrome, o percurso completo passou em 390 × 844 com toque emulado e em 1280 × 800 com mouse e teclado. Foram verificados a escolha de idioma, o zoom do monitor, os projetos, o histórico do navegador, a ampliação de certificados e a preparação de um rascunho de e-mail com dados fictícios.
+- A trajetória também foi percorrida em 320 × 568, 360 × 740 em inglês e 844 × 390 em paisagem. Em 320 px, a última linha de cada um dos seis capítulos entrou na área de leitura antes da próxima transformação. A página coube na largura nos cinco tamanhos.
+- O teste de link recebido cobriu a abertura de FreeSB em inglês. Com movimento reduzido ou WebGL desativado, os textos e as imagens continuaram acessíveis no celular. O currículo abre em PDF após as duas fileiras de certificados.
+- Na galeria em anel, a seleção por capa e pelo índice, o histórico e a devolução do foco foram conferidos em cinco tamanhos. O teste de toque verificou o arraste horizontal e a rolagem vertical sobre as capas. Com movimento reduzido, o índice abriu os projetos e as capas ficaram em repouso até a interação.
+- O teste de contato cobriu a indicação dos quatro campos inválidos, o foco no primeiro erro e a montagem do rascunho. A entrega pelo aplicativo de e-mail ficou fora do teste.
+- A compilação e a verificação de conteúdo passaram. O Vite sinalizou dois pacotes acima de 500 kB antes da compressão, o da interface e o de Three.js. O tempo de carregamento em uma conexão móvel real continua sem medição.
+- A revisão usou emulação local. A inicialização do WebKit de testes no Mac expirou. Safari em aparelho físico, leitores de tela, métricas de campo e a captura da capa por uma rede social após publicação ficam fora desta validação.

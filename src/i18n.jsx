@@ -41,8 +41,7 @@ function updateDocument(){
  document.documentElement.lang=language==='en'?'en':'pt-BR';
  document.title=language==='en'?'Arthur Moury | Portfolio':'Arthur Moury | Portfólio';
  const description=language==='en'?'Arthur Moury’s portfolio. Software development, AI, automation and the projects behind my journey.':'Portfólio de Arthur Moury. Desenvolvimento, IA, automação e os projetos da minha trajetória.';
- for(const selector of ['meta[name="description"]','meta[property="og:description"]'])document.querySelector(selector)?.setAttribute('content',description);
- document.querySelector('meta[property="og:title"]')?.setAttribute('content',document.title);
+ document.querySelector('meta[name="description"]')?.setAttribute('content',description);
 }
 updateDocument();
 export function setLanguage(next,{restart=true}={}){

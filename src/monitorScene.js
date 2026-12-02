@@ -96,28 +96,39 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
     new THREE.Vector3(x*glassWidth/2,y*glassHeight/2+glassY,glassZ));
   const point = new THREE.Vector3();
   const focal = 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  let width, height, startX, startY, distance, finish;
+  let width, height, startY, distance, finish;
   let disposed = false;
   function draw() {
     if (disposed || !width || document.hidden || renderer.getContext().isContextLost()) return;
     const progress=playback.scroll;
-    const off=THREE.MathUtils.smoothstep(progress,.08,.24);
+    const off=THREE.MathUtils.smootherstep(progress,.14,.62);
     const entry=playback.entry;
     const turn=playback.turn;
     const wake=THREE.MathUtils.smoothstep(turn,.3,.76);
-    signal.scale.y=Math.max(.001,(1-off)*wake);
-    signal.scale.x=1-THREE.MathUtils.smoothstep(progress,.19,.245)*.96;
-    signalMaterial.opacity=wake*(1-THREE.MathUtils.smoothstep(progress,.19,.245));
-    signal.visible=progress<.245 && wake>0;
+    signal.scale.y=Math.max(.001,wake);
+    signal.scale.x=1;
+    signalMaterial.opacity=wake*(1-off);
+    signal.visible=progress<.62 && wake>0;
     led.visible=signal.visible;
     const align = THREE.MathUtils.smoothstep(progress,0,.65);
-    const zoom = THREE.MathUtils.smootherstep(progress,.265,1);
+    const zoom = THREE.MathUtils.smootherstep(progress,.06,1);
     const orbit=(.25*turn+.28*Math.sin(Math.PI*turn))*(1-align);
     monitor.rotation.set(.06*turn*(1-align),0,-.014*turn*(1-align));
     const radius=THREE.MathUtils.lerp(distance*(1+.20*(1-entry)-.06*Math.sin(Math.PI*turn)),finish,zoom);
     camera.position.set(Math.sin(orbit)*radius,((1-entry)*.08+.035*Math.sin(Math.PI*turn))*radius,Math.cos(orbit)*radius);
     camera.lookAt(0,0,0);
-    monitor.position.set(startX*(1-align),startY*(1-align),0);
+    monitor.position.set(0,startY*(1-align),0);
+    // Keep the projected glass centered as the camera orbits and the header opens.
+    camera.projectionMatrix.elements[8]=0;
+    camera.updateMatrixWorld();
+    monitor.updateMatrixWorld();
+    let left=Infinity,right=-Infinity;
+    for(const corner of corners){
+      const x=point.copy(corner).applyMatrix4(monitor.matrixWorld).project(camera).x;
+      left=Math.min(left,x);right=Math.max(right,x);
+    }
+    camera.projectionMatrix.elements[8]=(left+right)/2;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 
     renderer.render(scene,camera);
     host.dataset.ready = 'true';
@@ -147,7 +158,6 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
     if(compactFace!==(width<700))paintDisplay();
     const stage=anchor.getBoundingClientRect(), bounds=host.getBoundingClientRect();
     const unit=Math.min(stage.width/5.85,stage.height/4.35);
-    startX=(stage.left-bounds.left+stage.width/2-width/2)/unit;
     startY=(height/2-(stage.top-bounds.top+stage.height/2))/unit+.33;
     distance=height/(focal*unit);
     camera.aspect=width/height;

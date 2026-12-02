@@ -29,9 +29,9 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
       hero.style.visibility=scroll>=.998?'hidden':'visible';
       hero.style.setProperty('--boot',entry);
       hero.style.setProperty('--gate-opacity',gsap.utils.clamp(0,1,(entry-.15)/.65)*(1-gsap.utils.clamp(0,1,turn/.2)));
-      hero.style.setProperty('--signal',gsap.utils.clamp(0,1,(turn-.29)/.45));
+      hero.style.setProperty('--signal',gsap.utils.clamp(0,1,(turn-.29)/.45)*(1-gsap.utils.clamp(0,1,(scroll-.14)/.48)));
       hero.style.setProperty('--tilt',(-12*turn-15*Math.sin(Math.PI*turn))+'deg');
-      hero.style.setProperty('--display-height',gsap.utils.clamp(0,1,(.24-scroll)/.16));
+      hero.style.setProperty('--display-height',1);
       hero.style.setProperty('--fallback-zoom',1+3*gsap.utils.clamp(0,1,(scroll-.265)/.735)**2);
       scene.current?.draw();
     }
