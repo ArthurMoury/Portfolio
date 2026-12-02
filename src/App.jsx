@@ -13,6 +13,7 @@ import ProjectGallery from './ProjectGallery';
 import Github from './GithubIcon';
 import Career from './Career';
 
+const Lanyard = lazy(() => import('./components/react-bits/Lanyard'));
 const GlowCursor = lazy(() => import('./components/react-bits/GlowCursor'));
 
 const external = { target: '_blank', rel: 'noreferrer noopener' };
@@ -53,9 +54,11 @@ function Navigation({ activeSection, visible }) {
   </header>);
 }
 
-function About() {
+function About({showLanyard}) {
   return localize(<section id="sobre" className={s.about} aria-labelledby="about-title" data-context="pessoa"><div className={`${s.container} ${s.aboutGrid}`}>
-    <figure className={s.aboutPortrait} data-about-photo><img draggable={false} src="/images/arthur-profile.webp" width="960" height="960" alt="Arthur Moury"/></figure>
+    <figure className={s.aboutPortrait} data-about-photo aria-label="Arthur Moury"><div className={s.passStill}><img draggable={false} src="/images/arthur-profile.webp" width="960" height="960" alt="Arthur Moury"/><strong>Arthur Moury</strong></div>
+      {showLanyard&&<Suspense fallback={null}><Lanyard frontImage="/images/arthur-profile.webp" size={.7} cardColor="#232629" strapColor="#52565a" breeze={.24} finish="matte" /></Suspense>}
+    </figure>
     <div className={s.aboutCopy}>
       <h2 id="about-title">Quem sou</h2>
       <p className={s.aboutLead}>Estudo Ciência da Computação na CESAR School. Na Roomi, desenvolvo automações e ferramentas de análise.</p>
@@ -151,8 +154,14 @@ export default function App() {
   const [activeSection,setActiveSection]=useState('inicio');
   const [image,setImage]=useState(null);
   const language=useLanguage();
-  const [phase,setPhase]=useState('choose');
+  const [phase,setPhase]=useState('boot');
   const ready=phase==='browse';
+  useEffect(()=>{
+    if(phase!=='boot')return;
+    if(reduced){setPhase('choose');return;}
+    const timer=window.setTimeout(()=>setPhase('choose'),4600);
+    return ()=>window.clearTimeout(timer);
+  },[phase,reduced]);
   const choose=code=>{
     setLanguage(code,{restart:false});
     setPhase('turn');
@@ -172,7 +181,7 @@ export default function App() {
     <main>
       <div className={s.opening} data-opening>
         <KineticHero reduced={reduced} phase={phase} onChoose={choose} onFinish={finish}/>
-        <About/>
+        <About showLanyard={ready&&!reduced}/>
       </div>
       {ready&&<Fragment key={language}>
         <div className={s.sectionTransition} data-section-transition aria-hidden="true">

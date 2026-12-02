@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { t } from './i18n';
+import DecryptedText from './components/react-bits/DecryptedText';
 import LanguageIntro from './LanguageIntro';
 import s from './KineticHero.module.css';
 
@@ -79,7 +80,10 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
       <div className={s.still} aria-hidden="true"><div className={s.display}><strong>Arthur<br/>Moury.</strong><span>{subtitle}</span></div><i/><b/></div>
     </div>
     <div ref={art} className={s.art} aria-hidden="true"/>
-    {phase!=='browse'&&<div className={s.glass}><LanguageIntro onChoose={onChoose} disabled={phase!=='choose'}/></div>}
-    {!reduced&&phase==='choose'&&<div className={s.shutters} aria-hidden="true">{[0,1,2,3,4].map(i=><i key={i}/>)}</div>}
+    {phase!=='browse'&&<div className={s.glass}>{phase==='boot'?<div className={s.bootScreen} role="status" aria-label="Inicializando / Starting up">
+        <strong><DecryptedText text="Arthur Moury" animateOn="view" speed={165} sequential characters="01ABCDEF"/></strong>
+        <i className={s.bootTrack} aria-hidden="true"/>
+      </div>:<div className={s.languageReveal}><LanguageIntro onChoose={onChoose} disabled={phase!=='choose'}/></div>}</div>}
+    {!reduced&&phase==='boot'&&<div className={s.shutters} aria-hidden="true">{[0,1,2,3,4].map(i=><i key={i}/>)}</div>}
   </section>;
 }

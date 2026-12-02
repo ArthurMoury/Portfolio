@@ -170,3 +170,14 @@ html:has([data-intro-locked=true]){overflow:hidden;scroll-behavior:auto}
 [data-intro-locked=true] .opening{height:100svh;overflow:clip}
 [data-intro-locked=true] .opening>:global(#sobre){display:none}
 [data-intro-locked=true] .skipLink{display:none}
+
+.about .aboutPortrait{position:relative;aspect-ratio:3/4;overflow:hidden}
+.passStill{position:absolute;inset:21% 15% 6%;padding:9% 4% 3%;border-radius:6%;background:#232629;color:#eeede9;transform:rotate(-3deg)}
+.passStill::before{content:"";position:absolute;bottom:98%;height:55%;width:7%;left:47%;background:#52565a}
+.passStill::after{content:"";position:absolute;top:3%;left:46%;width:9%;height:3%;border:2px solid #aaa;border-radius:40%}
+.about .passStill img{height:80%;aspect-ratio:auto;object-fit:cover}
+.passStill strong{display:block;margin-top:4%;font-family:Sora,sans-serif;font-size:clamp(11px,1.3vw,18px)}
+.aboutPortrait :global(.lanyard){position:absolute;inset:0;opacity:0}
+.aboutPortrait :global(.lanyard[data-painted]){opacity:1}
+.aboutPortrait:has(:global(.lanyard[data-painted])) .passStill{opacity:0}
+@media(max-width:640px){.about .aboutPortrait{width:clamp(140px,24svh,205px)}}
