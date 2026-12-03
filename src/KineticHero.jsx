@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { t } from './i18n';
@@ -9,11 +9,12 @@ import s from './KineticHero.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function KineticHero({reduced,phase,onPower,onChoose,onFinish}) {
+export default function KineticHero({reduced,phase,onChoose,onFinish}) {
   const root=useRef(null), art=useRef(null), stage=useRef(null), scene=useRef(null);
   const playback=useRef({entry:0,turn:0,scroll:0,powered:true,yaw:0,pitch:0,mouseX:0,mouseZ:0,mousePressed:false});
   const render=useRef(null);
-  const subtitle=t('Software e automação');
+  const [powered,setPowered]=useState(true);
+  const subtitle=t('IA e Desenvolvimento');
   const label=useRef(subtitle);
 
   useLayoutEffect(()=>{
@@ -86,11 +87,9 @@ export default function KineticHero({reduced,phase,onPower,onChoose,onFinish}) {
 
   const drag=useRef(null);
   useLayoutEffect(()=>{
-    const state=playback.current;
-    state.powered=phase!=='off';
-    if(phase==='off'){state.turn=0;state.scroll=0;window.scrollTo({top:0,behavior:'instant'});}
+    playback.current.powered=powered;
     render.current();
-  },[phase]);
+  },[powered]);
   function startDrag(event) {
     if(!event.isPrimary || event.button!==0 || playback.current.scroll>.08)return;
     const mouse=event.target.closest('[data-desk-mouse]');
@@ -115,7 +114,7 @@ export default function KineticHero({reduced,phase,onPower,onChoose,onFinish}) {
     }
     render.current();
   }
-  return <section data-power={phase==='off'?'off':'on'} ref={root}
+  return <section data-power={powered?'on':'off'} ref={root}
     onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={()=>{drag.current=null;playback.current.mousePressed=false;render.current();}} id="inicio" className={s.hero} aria-labelledby={phase==='choose'?'language-title':'hero-title'}>
     <h1 id="hero-title" className={s.srOnly} tabIndex={-1}>Arthur Moury</h1>
     <p className={s.srOnly}>{subtitle}</p>
@@ -128,14 +127,14 @@ export default function KineticHero({reduced,phase,onPower,onChoose,onFinish}) {
       <div className={s.still} aria-hidden="true"><div className={s.display}><strong>Arthur<br/>Moury.</strong><span>{subtitle}</span></div><i/><b/></div>
     </div>
     <div ref={art} className={s.art} aria-hidden="true"/>
-    <button type="button" className={s.power} aria-label={phase==='off'?t('Ligar monitor'):t('Desligar monitor')} aria-pressed={phase!=='off'} onClick={onPower}>⏻</button>
+    <button type="button" className={s.power} aria-label={powered?t('Desligar tela'):t('Ligar tela')} aria-pressed={powered} onClick={()=>setPowered(value=>!value)}>⏻</button>
     <button type="button" data-desk-mouse className={s.mouse} aria-label={t('Mover mouse')} onClick={event=>{
       if(event.detail===0){playback.current.mouseX=playback.current.mouseX>.1?-.4:.4;render.current();}
     }}/>
-    {phase!=='off'&&phase!=='browse'&&<div className={s.glass}>{phase==='boot'?<div className={s.bootScreen} role="status" aria-label="Inicializando / Starting up">
+    {phase!=='browse'&&<div className={s.glass}>{phase==='boot'?<div className={s.bootScreen} role="status" aria-label="Inicializando / Starting up">
         <strong><DecryptedText text="Arthur Moury" animateOn="view" speed={165} sequential characters="01ABCDEF"/></strong>
         <i className={s.bootTrack} aria-hidden="true"/>
-      </div>:<div className={s.languageReveal}><LanguageIntro onChoose={onChoose} disabled={phase!=='choose'}/></div>}</div>}
+      </div>:<div className={s.languageReveal}><LanguageIntro onChoose={onChoose} disabled={!powered||phase!=='choose'}/></div>}</div>}
     {!reduced&&phase==='boot'&&<div className={s.shutters} aria-hidden="true">{[0,1,2,3,4].map(i=><i key={i}/>)}</div>}
   </section>;
 }

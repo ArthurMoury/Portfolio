@@ -45,7 +45,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   }
   const glassWidth=phone?2.31:4.89, glassHeight=phone?4.88:2.75;
   const glassY=phone?0:.042, glassZ=.127;
-  let panelGeometry;
+  let panelGeometry, powerButton;
   if(phone){
     const shell=new THREE.ExtrudeGeometry(roundedFace(2.39,4.96,.24),{depth:.16,bevelThickness:.035,bevelSize:.035,bevelSegments:3});
     shell.translate(0,0,-.08);
@@ -53,7 +53,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
     panelGeometry=new THREE.ShapeGeometry(roundedFace(glassWidth,glassHeight,.21));
     const {position,uv}=panelGeometry.attributes;
     for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/glassWidth+.5,position.getY(i)/glassHeight+.5);
-    part(.045,.44,.08,1.24,.64,0,graphite);
+    powerButton=part(.045,.44,.08,1.24,.64,0,graphite);
     part(.045,.29,.08,-1.24,.8,0,graphite);
     part(.47,.105,.025,0,2.27,.145,bezel);
   }else{
@@ -107,10 +107,28 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   }
   let led, mouse;
   if(!phone){
-    led=part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
+    powerButton=led=part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
     part(.45,1.34,.28,0,-1.58,-.24,aluminum,.07).rotation.x = -.12;
     part(1.68,.09,1.0,0,-2.22,-.06,aluminum,.043);
     part(5.85,.025,1.93,.18,-2.253,.06,bezel,.012);
+    // Compact keyboard in front of the stand, clear of the mouse travel area.
+    part(2.42,.07,.68,-.13,-2.20,.82,aluminum,.03);
+    const keyShape=new THREE.BoxGeometry(.138,.038,.102);
+    const keys=new THREE.InstancedMesh(keyShape,graphite,61);
+    const transform=new THREE.Object3D();
+    let index=0;
+    for(let row=0;row<5;row++){
+      const count=row===4?5:14;
+      for(let col=0;col<count;col++){
+        const spacebar=row===4 && col===2;
+        const x=row===4?[-1.03,-.85,0,.85,1.03][col]:(col-6.5)*.16+(row%2)*.04;
+        transform.position.set(x-.13,-2.15,.57+row*.122);
+        transform.scale.set(spacebar?9:1,1,1);
+        transform.updateMatrix();
+        keys.setMatrixAt(index++,transform.matrix);
+      }
+    }
+    monitor.add(keys);
     mouse=new THREE.Group();
     monitor.add(mouse);
     const shell=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),aluminum);
@@ -181,9 +199,10 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
 
     renderer.render(scene,camera);
     host.dataset.ready = 'true';
-    if(mouse){
+    {
       const style=host.parentElement.style;
-      for(const [key,object] of [['mouse',mouse],['power',led]]){
+      for(const [key,object] of [['mouse',mouse],['power',powerButton]]){
+        if(!object)continue;
         object.getWorldPosition(point).project(camera);
         style.setProperty('--'+key+'-x',((point.x+1)*width/2)+'px');
         style.setProperty('--'+key+'-y',((1-point.y)*height/2)+'px');
@@ -244,7 +263,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
     disposed=true;
     resize.disconnect();
     document.removeEventListener('visibilitychange',draw);
-    monitor.traverse(node=>node.geometry?.dispose());
+    monitor.traverse(node=>{node.geometry?.dispose();if(node.isInstancedMesh)node.dispose();});
     for (const material of [aluminum,graphite,bezel,lamp,glass,signalMaterial]) material.dispose();
     texture.dispose();faceMap.dispose();
     renderer.domElement.removeEventListener('webglcontextlost',showFallback);

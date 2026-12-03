@@ -43,12 +43,13 @@
 .power:hover,.power:focus-visible{color:white;text-shadow:0 0 6px white}
 .mouse{left:var(--mouse-x,75%);top:var(--mouse-y,80%);cursor:grab}
 .mouse:active{cursor:grabbing}
+.hero[data-power=off] .glass{visibility:hidden}
 .hero[data-power=off] .still .display{opacity:0}
 .hero:not(:has(.art[data-ready=true])) .mouse{display:none}
 @media(max-width:700px),(pointer:coarse) and (max-height:500px) and (max-width:1000px){
   .hero{touch-action:pan-y}
   .hero:has(.languageReveal),.hero:has(.bootScreen){touch-action:none}
   .glass{transform:translate(-50%,-50%) perspective(600px) rotateY(var(--hand-yaw,0rad)) rotateX(var(--hand-pitch,0rad))}
-  .power,.mouse{display:none}
-  .hero[data-power=off] .power{display:block;left:50%;top:50%}
+  .mouse{display:none}
+  .power{left:var(--power-x,calc(50% + min(35vw,16.5svh)));top:var(--power-y,42%);font-size:0;text-shadow:none}
 }

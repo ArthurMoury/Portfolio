@@ -164,7 +164,6 @@ export default function App() {
     const timer=window.setTimeout(()=>setPhase('choose'),4600);
     return ()=>window.clearTimeout(timer);
   },[phase,reduced]);
-  const togglePower=()=>setPhase(current=>current==='off'?'boot':'off');
   const choose=code=>{
     if(phase!=='choose')return;
     setLanguage(code,{restart:false});
@@ -184,7 +183,7 @@ export default function App() {
     <Navigation activeSection={activeSection} visible={ready}/>
     <main>
       <div className={s.opening} data-opening>
-        <KineticHero reduced={reduced} phase={phase} onPower={togglePower} onChoose={choose} onFinish={finish}/>
+        <KineticHero reduced={reduced} phase={phase} onChoose={choose} onFinish={finish}/>
         <About showLanyard={ready&&!reduced}/>
       </div>
       {ready&&<Fragment key={language}>
