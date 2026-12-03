@@ -68,3 +68,6 @@
   .identity h3 { font-size:clamp(1.4rem,3vw,2.25rem) }
   .story { font-size:1rem }
 }
+
+.section[data-wall=true] .scene{transform-origin:50% 65%;opacity:calc(1 - .86 * var(--wall-exit,0));transform:scale(calc(1 - .09 * var(--wall-exit,0)))}
+@media(max-width:679px){.section[data-wall=true] .feature img{object-fit:contain}.section[data-wall=true] .scene{perspective:850px}}

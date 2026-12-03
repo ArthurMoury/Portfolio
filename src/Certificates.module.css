@@ -30,6 +30,6 @@
 .carouselTools{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 @media(max-width:899px){.carouselTools{margin-top:16px}.carouselTools a{margin:0}}
 
-.section:has(.transition){padding-top:0}
-.transition{position:relative;height:clamp(110px,25svh,260px);overflow:hidden;pointer-events:none;background:linear-gradient(#0b0d10,var(--deepest))}
-.gridPlane{position:absolute;inset:0;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+
+.section[data-overlap=true]{margin-top:-26svh;z-index:2;background:linear-gradient(to bottom,transparent,var(--deepest) 26svh);padding-top:20svh;pointer-events:none}
+.section[data-overlap=true] :is(.heading,.row){pointer-events:auto}

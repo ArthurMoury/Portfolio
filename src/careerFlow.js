@@ -10,31 +10,40 @@ export function wallLayout(width, height) {
   const gutter = clamp(width * .055, 16, 96);
   const inner = Math.min(1360, width - 2 * gutter);
   const gap = narrow ? clamp(width * .043, 12, 25) : clamp(width * .065, 28, 100);
-  const photo = narrow ? (inner - gap) * .55 : Math.min((inner - gap) * .56, height * 1.32);
-  const identity = narrow ? inner - gap - photo : Math.min(455, (inner - gap) * .44);
+  const photo = narrow ? Math.min(inner, height * .56) : Math.min((inner - gap) * .56, height * 1.32);
+  const identity = narrow ? inner : Math.min(455, (inner - gap) * .44);
   const occupied = photo + identity + gap;
-  const tile = narrow ? Math.min(width * .32, photo * .73)
+  const tile = narrow ? Math.min(width * .39, height * .28)
     : Math.max(width * .335, height * .21);
   return {
-    width, height, narrow, photo, photoHeight: photo / (narrow ? 1.25 : 1.6), identity, copy: narrow ? inner : identity,
+    width, height, narrow, photo, photoHeight: photo / (narrow ? 1.25 : 1.6), identity, copy: identity,
     left: (width - occupied) / 2, gap, tile, tileHeight: tile / (narrow ? 1.25 : 1.6), padding: clamp(height * .045, 16, 42),
   };
 }
 
 export function chapterPlacement(layout, index, identityHeight, copyHeight, imageRatio) {
   const { width, height, narrow, photo, identity, gap, left, padding } = layout;
-  const photoHeight = Math.min(photo / imageRatio, height * (narrow ? .52 : .84));
+  if (narrow) {
+    const imageHeight = Math.min(photo / imageRatio, height * .30);
+    const groupHeight = imageHeight + 16 + identityHeight + 10 + copyHeight;
+    const top = Math.max(padding, (height - groupHeight) / 2);
+    const margin = (width - identity) / 2;
+    return { imageHeight, imageX: width / 2, imageY: top + imageHeight / 2,
+      titleX: margin, titleY: top + imageHeight + 16, copyX: margin,
+      copyY: top + imageHeight + 26 + identityHeight, overflow: Math.max(0, groupHeight + 2 * padding - height) };
+  }
   const photoLeft = index % 2 === 0;
   const textX = photoLeft ? left + photo + gap : left;
   const imageX = photoLeft ? left : left + identity + gap;
-  const readingGap = narrow ? 18 : 14;
-  const rowHeight = narrow ? Math.max(photoHeight, identityHeight) : identityHeight;
+  const photoHeight = Math.min(photo / imageRatio, height * .84);
+  const readingGap = 14;
+  const rowHeight = identityHeight;
   const groupHeight = rowHeight + readingGap + copyHeight;
   const top = Math.max(padding, (height - groupHeight) / 2);
   return {
-    imageHeight: photoHeight, imageX: imageX + photo / 2, imageY: narrow ? top + rowHeight / 2 : height / 2,
-    titleX: textX, titleY: narrow ? top + (rowHeight - identityHeight) / 2 : top,
-    copyX: narrow ? (width - layout.copy) / 2 : textX, copyY: top + rowHeight + readingGap,
+    imageHeight: photoHeight, imageX: imageX + photo / 2, imageY: height / 2,
+    titleX: textX, titleY: top,
+    copyX: textX, copyY: top + rowHeight + readingGap,
     overflow: Math.max(0, groupHeight + 2 * padding - height),
   };
 }

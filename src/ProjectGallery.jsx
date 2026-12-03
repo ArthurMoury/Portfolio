@@ -11,6 +11,17 @@ const external = { target: '_blank', rel: 'noreferrer noopener' };
 
 function ProjectDetail({ index, reduced, source, onClose }) {
   const dialog = useRef(null);
+  const reveal = useRef(null);
+  const closing = useRef(false);
+  function dismiss() {
+    if (closing.current) return;
+    closing.current = true;
+    const animation = reveal.current;
+    if (!animation || reduced) { onClose(); return; }
+    dialog.current.dataset.closing = 'true';
+    animation.onfinish = onClose;
+    animation.reverse();
+  }
   const project = projects[index];
   useLayoutEffect(() => {
     const node = dialog.current, previousOverflow = document.body.style.overflow;
@@ -24,21 +35,23 @@ function ProjectDetail({ index, reduced, source, onClose }) {
       animation = node.animate([
         { transform: `translate(${x}px,${y}px) scale(.94)`, opacity: 0 },
         { transform: 'none', opacity: 1 },
-      ], { duration: 360, easing: 'cubic-bezier(.22,.74,.18,1)' });
+      ], { duration: 360, fill: 'both', easing: 'cubic-bezier(.22,.74,.18,1)' });
     }
-    return () => { animation?.cancel(); node.close(); document.body.style.overflow = previousOverflow; };
+    reveal.current = animation;
+    closing.current = false;
+    return () => { if (animation) animation.onfinish = null; animation?.cancel(); node.close(); document.body.style.overflow = previousOverflow; };
   }, [source, reduced]);
 
   return localize(<dialog ref={dialog} className={s.dialog} aria-labelledby="project-detail-title"
-    onCancel={event => { event.preventDefault(); onClose(); }}
+    onCancel={event => { event.preventDefault(); dismiss(); }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;
       const rect = event.currentTarget.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
     }}>
     <div className={s.dialogHeader}>
       <h3 id="project-detail-title">{project.name}</h3>
-      <button type="button" autoFocus className={s.close} aria-label="Fechar projeto" onClick={onClose}><X size={21} aria-hidden="true"/></button>
+      <button type="button" autoFocus className={s.close} aria-label="Fechar projeto" onClick={dismiss}><X size={21} aria-hidden="true"/></button>
     </div>
     <div className={s.detailBody}>
       <div className={s.preview}><img src={project.image} alt={project.imageType + ': ' + project.name} width="1280" height="720" draggable={false}/></div>

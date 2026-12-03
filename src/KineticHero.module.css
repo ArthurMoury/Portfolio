@@ -28,3 +28,5 @@
 @media(prefers-reduced-motion:reduce){.languageReveal{animation:none}}
 
 .bootCode{position:absolute;inset:0;pointer-events:none;animation:bootOut .55s 4.05s both}
+
+.still::after{content:'';position:absolute;left:-21%;width:142%;top:126%;height:11%;background:linear-gradient(#3e4146 65%,#282b2e 66%);transform:perspective(320px) rotateX(45deg);border-radius:2px}

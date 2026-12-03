@@ -13,8 +13,8 @@ function paintCell(cell, layout, matrix, pose, destination, zoom, dim) {
   if (!zoom || cell.lap === undefined) cell.lap = lap;
   const visibleRow = movingRow - 7 * cell.lap;
   const y = (visibleRow - 3) * pitchY;
-  const planeX = width * (.48 - .055 * entry) + matrix.m11 * x + matrix.m21 * y;
-  const planeY = height * .57 + matrix.m12 * x + matrix.m22 * y;
+  const planeX = width * (layout.narrow ? .5 : .48 - .055 * entry) + matrix.m11 * x + matrix.m21 * y;
+  const planeY = height * (layout.narrow ? .50 : .57) + matrix.m12 * x + matrix.m22 * y;
   const originX = mix(width / 2 + x * .87, planeX, entry);
   const originY = mix(tileHeight * .55 + (visibleRow - 3) * pitchY * .48 - Math.abs(col - 1) * pitchY * .26, planeY, entry);
   const worldZ = (matrix.m13 * x + matrix.m23 * y) * entry;
@@ -65,10 +65,12 @@ export function useCareerWall(sectionRef, reduced) {
       const entry = smooth((innerHeight - top) / Math.max(1, innerHeight - inset));
       gallery.style.setProperty('--wall-entry', entry.toFixed(3));
       const { index, zoom, pan } = wallFrame(distance, stops);
+      const exit = smooth((distance - stops.at(-1).depart) / (stops.at(-1).end - stops.at(-1).depart));
+      scene.style.setProperty('--wall-exit', exit.toFixed(3));
       const chapter = chapters[index];
       const dest = placements[index];
       if (lastDistance !== null) drift += Math.abs(distance - lastDistance) / (layout.height * 2.8);
-      if (near && lastTime) drift += Math.min(50, now - lastTime) * .00010;
+      if (!layout.narrow && near && lastTime) drift += Math.min(50, now - lastTime) * .00010;
       lastDistance = distance;
       lastTime = now;
       const pose = {
@@ -95,7 +97,7 @@ export function useCareerWall(sectionRef, reduced) {
         item.identity.style.transform = `translate(${dest.titleX + offset}px,${dest.titleY - pan}px)`;
         item.copy.style.transform = `translate(${dest.copyX + offset}px,${dest.copyY - pan}px)`;
       }
-      if (near && top < innerHeight && top + travel + layout.height > inset) queue();
+      if (!layout.narrow && near && top < innerHeight && top + travel + layout.height > inset) queue();
       else lastTime = 0;
     }
 

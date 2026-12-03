@@ -83,6 +83,11 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
   const led=part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
   part(.45,1.34,.28,0,-1.58,-.24,aluminum,.07).rotation.x = -.12;
   part(1.68,.09,1.0,0,-2.22,-.06,aluminum,.043);
+  // The foot sits flush on the desktop throughout the camera orbit.
+  part(7.2,.14,2.6,0,-2.335,0,graphite,.055);
+  for (const x of [-3.12,3.12]) {
+    for (const z of [-.91,.91]) part(.14,2.65,.14,x,-3.73,z,graphite,.025);
+  }
   scene.add(new THREE.HemisphereLight(0xffffff,0x34363d,1.9));
   const key = new THREE.DirectionalLight(0xffffff,3.0);
   key.position.set(-3,5,4);
