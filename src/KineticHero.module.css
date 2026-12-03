@@ -30,3 +30,11 @@
 .bootCode{position:absolute;inset:0;pointer-events:none;animation:bootOut .55s 4.05s both}
 
 .still::after{content:'';position:absolute;left:-21%;width:142%;top:126%;height:11%;background:linear-gradient(#3e4146 65%,#282b2e 66%);transform:perspective(320px) rotateX(45deg);border-radius:2px}
+
+@media(max-width:700px),(pointer:coarse) and (max-height:500px) and (max-width:1000px){
+  .stage{width:min(70vw,33svh);height:70svh}
+  .still{inset:50% auto auto 50%;width:100%;height:auto;aspect-ratio:2.39/4.96;border:3px solid #747880;border-radius:10% / 5%;overflow:hidden}
+  .still i,.still b,.still::after{display:none}
+  .still::before{content:"";position:absolute;top:3%;left:40%;width:20%;height:2%;border-radius:20px;background:#090a0c;z-index:1}
+  .glass{top:var(--glass-y,50%);max-width:min(60vw,29svh)}
+}

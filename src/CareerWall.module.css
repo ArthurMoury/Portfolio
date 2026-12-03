@@ -71,3 +71,4 @@
 
 .section[data-wall=true] .scene{transform-origin:50% 65%;opacity:calc(1 - .86 * var(--wall-exit,0));transform:scale(calc(1 - .09 * var(--wall-exit,0)))}
 @media(max-width:679px){.section[data-wall=true] .feature img{object-fit:contain}.section[data-wall=true] .scene{perspective:850px}}
+@media(max-width:700px){.section[data-wall=true] .scene{height:calc(100dvh - var(--wall-inset))}}

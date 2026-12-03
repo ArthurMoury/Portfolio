@@ -41,10 +41,20 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
     state.entry=reduced?1:0;
     const entry=reduced?null:gsap.to(state,{entry:1,duration:1.15,ease:'power2.out',onUpdate:draw});
     draw();
+    const handset = matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px) and (max-width: 1000px)');
+    let buildScene;
+    function mountDevice() {
+      scene.current?.dispose();
+      scene.current=buildScene(art.current,stage.current,about,state,label.current,handset.matches);
+    }
     if(!reduced)import('./monitorScene').then(({mountMonitor})=>{
-      if(!disposed)scene.current=mountMonitor(art.current,stage.current,about,state,label.current);
-    }).catch(()=>{ /* The same display remains usable in CSS. */ });
+      if(disposed)return;
+      buildScene=mountMonitor;
+      mountDevice();
+      handset.addEventListener('change',mountDevice);
+    }).catch(()=>{ /* The CSS device remains available without WebGL. */ });
     return ()=>{
+      handset.removeEventListener('change',mountDevice);
       disposed=true;entry?.kill();scene.current?.dispose();scene.current=null;
       about.inert=false;
       for(const key of ['opacity','visibility','clip-path'])about.style.removeProperty(key);

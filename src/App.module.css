@@ -185,3 +185,7 @@ html:has([data-intro-locked=true]){overflow:hidden;scroll-behavior:auto}
 .aboutStage{position:relative;isolation:isolate;overflow:clip;width:100%;min-height:100svh;display:grid;align-items:center;padding-block:clamp(55px,9vw,125px)}
 .aboutStage .aboutGrid{pointer-events:none}
 .aboutStage .aboutCopy{position:relative;pointer-events:auto}
+@media(max-width:700px),(pointer:coarse) and (max-height:500px) and (max-width:1000px){
+  .opening,.opening>:global(#sobre),.aboutStage{min-height:100dvh}
+  .opening>:global(#inicio),[data-intro-locked=true] .opening{height:100dvh}
+}

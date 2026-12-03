@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // The glass corners also define the aperture for the HTML profile behind the display.
-export function mountMonitor(host, anchor, about, playback, subtitle) {
+export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.5 : 2));
   renderer.setClearColor(0x0b0d10, 0);
@@ -33,21 +33,46 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
     monitor.add(mesh);
     return mesh;
   }
-  part(5.08,2.98,.20,0,0,0,aluminum,.075);
-  part(4.42,2.45,.19,0,0,-.15,graphite,.08);
-  part(5.02,2.92,.04,0,.008,.103,bezel,.018);
-  const glassWidth = 4.89, glassHeight = 2.75, glassY = .042, glassZ = .127;
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(glassWidth,glassHeight),glass);
+  function roundedFace(width,height,radius) {
+    const shape=new THREE.Shape();
+    const x=width/2, y=height/2;
+    shape.moveTo(-x+radius,-y);
+    shape.lineTo(x-radius,-y); shape.quadraticCurveTo(x,-y,x,-y+radius);
+    shape.lineTo(x,y-radius); shape.quadraticCurveTo(x,y,x-radius,y);
+    shape.lineTo(-x+radius,y); shape.quadraticCurveTo(-x,y,-x,y-radius);
+    shape.lineTo(-x,-y+radius); shape.quadraticCurveTo(-x,-y,-x+radius,-y);
+    return shape;
+  }
+  const glassWidth=phone?2.31:4.89, glassHeight=phone?4.88:2.75;
+  const glassY=phone?0:.042, glassZ=.127;
+  let panelGeometry;
+  if(phone){
+    const shell=new THREE.ExtrudeGeometry(roundedFace(2.39,4.96,.24),{depth:.16,bevelThickness:.035,bevelSize:.035,bevelSegments:3});
+    shell.translate(0,0,-.08);
+    monitor.add(new THREE.Mesh(shell,aluminum));
+    panelGeometry=new THREE.ShapeGeometry(roundedFace(glassWidth,glassHeight,.21));
+    const {position,uv}=panelGeometry.attributes;
+    for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/glassWidth+.5,position.getY(i)/glassHeight+.5);
+    part(.045,.44,.08,1.24,.64,0,graphite);
+    part(.045,.29,.08,-1.24,.8,0,graphite);
+    part(.47,.105,.025,0,2.27,.145,bezel);
+  }else{
+    part(5.08,2.98,.20,0,0,0,aluminum,.075);
+    part(4.42,2.45,.19,0,0,-.15,graphite,.08);
+    part(5.02,2.92,.04,0,.008,.103,bezel,.018);
+    panelGeometry=new THREE.PlaneGeometry(glassWidth,glassHeight);
+  }
+  const panel=new THREE.Mesh(panelGeometry,glass);
   panel.position.set(0,glassY,glassZ);
   monitor.add(panel);
   // Paint once at display resolution. Only the plane changes during the power cycle.
   const face = document.createElement('canvas');
-  face.width=1440; face.height=810;
+  face.width=phone?720:1440; face.height=phone?1520:810;
   const ink=face.getContext('2d');
   const faceMap=new THREE.CanvasTexture(face);
   faceMap.colorSpace=THREE.SRGBColorSpace;
   const signalMaterial=new THREE.MeshBasicMaterial({map:faceMap,transparent:true,depthWrite:false});
-  const signal=new THREE.Mesh(new THREE.PlaneGeometry(glassWidth,glassHeight),signalMaterial);
+  const signal=new THREE.Mesh(panelGeometry.clone(),signalMaterial);
   signal.position.copy(panel.position);
   signal.position.z+=.002;
   monitor.add(signal);
@@ -66,27 +91,30 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
       const v=row/(rows-1);
       for(let col=0;col<=145;col++){
         const u=col/145;
-        const x=550+u*1050+55*Math.sin(v*4);
+        const x=(phone?80:550)+u*1050+55*Math.sin(v*4);
         const envelope=Math.sin(u*Math.PI);
-        const y=365+v*342+120*Math.cos(u*5.6+v*3.4)*envelope-225*envelope*envelope*Math.sin(6*u-3.8*v);
+        const y=(phone?960:365)+v*342+120*Math.cos(u*5.6+v*3.4)*envelope-225*envelope*envelope*Math.sin(6*u-3.8*v);
         if(col===0)ink.moveTo(x,y);else ink.lineTo(x,y);
       }
       ink.stroke();
     }
     ink.fillStyle='#efefed';ink.font='450 145px Sora';ink.textBaseline='alphabetic';
     ink.letterSpacing='-7px';
-    ink.fillText('Arthur',90,346);ink.fillText('Moury.',90,494);
-    ink.letterSpacing='0px';ink.fillStyle='#bbc0c5';ink.font=compactFace?'450 58px Hanken':'450 34px Hanken';
-    ink.fillText(subtitle,99,592);
+    ink.fillText('Arthur',phone?52:90,phone?545:346);ink.fillText('Moury.',phone?52:90,phone?700:494);
+    ink.letterSpacing='0px';ink.fillStyle='#bbc0c5';ink.font=phone?'450 38px Hanken':compactFace?'450 58px Hanken':'450 34px Hanken';
+    ink.fillText(subtitle,phone?55:99,phone?806:592);
     faceMap.needsUpdate=true;
   }
-  const led=part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
-  part(.45,1.34,.28,0,-1.58,-.24,aluminum,.07).rotation.x = -.12;
-  part(1.68,.09,1.0,0,-2.22,-.06,aluminum,.043);
-  // The foot sits flush on the desktop throughout the camera orbit.
-  part(7.2,.14,2.6,0,-2.335,0,graphite,.055);
-  for (const x of [-3.12,3.12]) {
-    for (const z of [-.91,.91]) part(.14,2.65,.14,x,-3.73,z,graphite,.025);
+  let led;
+  if(!phone){
+    led=part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
+    part(.45,1.34,.28,0,-1.58,-.24,aluminum,.07).rotation.x = -.12;
+    part(1.68,.09,1.0,0,-2.22,-.06,aluminum,.043);
+    // The foot sits flush on the desktop throughout the camera orbit.
+    part(7.2,.14,2.6,0,-2.335,0,graphite,.055);
+    for (const x of [-3.12,3.12]) {
+      for (const z of [-.91,.91]) part(.14,2.65,.14,x,-3.73,z,graphite,.025);
+    }
   }
   scene.add(new THREE.HemisphereLight(0xffffff,0x34363d,1.9));
   const key = new THREE.DirectionalLight(0xffffff,3.0);
@@ -114,7 +142,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
     signal.scale.x=1;
     signalMaterial.opacity=wake*(1-off);
     signal.visible=progress<.62 && wake>0;
-    led.visible=signal.visible;
+    if(led)led.visible=signal.visible;
     const align = THREE.MathUtils.smoothstep(progress,0,.65);
     const zoom = THREE.MathUtils.smootherstep(progress,.06,1);
     const orbit=(.25*turn+.28*Math.sin(Math.PI*turn))*(1-align);
@@ -162,8 +190,8 @@ export function mountMonitor(host, anchor, about, playback, subtitle) {
     if (!width || !height) return;
     if(compactFace!==(width<700))paintDisplay();
     const stage=anchor.getBoundingClientRect(), bounds=host.getBoundingClientRect();
-    const unit=Math.min(stage.width/5.85,stage.height/4.35);
-    startY=(height/2-(stage.top-bounds.top+stage.height/2))/unit+.33;
+    const unit=phone ? Math.min(stage.width/2.53,stage.height/5.1) : Math.min(stage.width/5.85,stage.height/4.35);
+    startY=(height/2-(stage.top-bounds.top+stage.height/2))/unit+(phone?0:.33);
     distance=height/(focal*unit);
     camera.aspect=width/height;
     finish=Math.min(glassHeight/focal,glassWidth/(camera.aspect*focal))*.93+glassZ;
