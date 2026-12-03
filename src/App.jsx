@@ -55,17 +55,19 @@ function Navigation({ activeSection, visible }) {
 }
 
 function About({showLanyard}) {
-  return localize(<section id="sobre" className={s.about} aria-labelledby="about-title" data-context="pessoa"><div className={`${s.container} ${s.aboutGrid}`}>
-    <figure className={s.aboutPortrait} data-about-photo aria-label="Arthur Moury"><div className={s.passStill}><img draggable={false} src="/images/arthur-profile.webp" width="960" height="960" alt="Arthur Moury"/><strong>Arthur Moury</strong></div>
-      {showLanyard&&<Suspense fallback={null}><Lanyard frontImage="/images/arthur-profile.webp" size={.7} cardColor="#232629" strapColor="#52565a" breeze={.24} finish="matte" /></Suspense>}
+  const portrait = useRef(null);
+  return localize(<section id="sobre" className={s.about} aria-labelledby="about-title" data-context="pessoa"><div className={s.aboutStage}>
+    {showLanyard&&<Suspense fallback={null}><Lanyard portraitRef={portrait} frontImage="/images/arthur-profile.webp" size={.7} cardColor="#232629" strapColor="#52565a" breeze={.24} finish="matte" /></Suspense>}
+    <div className={`${s.container} ${s.aboutGrid}`}>
+    <figure ref={portrait} className={s.aboutPortrait} data-about-photo aria-label="Arthur Moury"><div className={s.passStill}><img draggable={false} src="/images/arthur-profile.webp" width="960" height="960" alt="Arthur Moury"/><strong>Arthur Moury</strong></div>
     </figure>
     <div className={s.aboutCopy}>
       <h2 id="about-title">Quem sou</h2>
-      <p className={s.aboutLead}>Estudo Ciência da Computação na CESAR School. Na Roomi, desenvolvo automações e ferramentas de análise.</p>
-      <p className={s.aboutText}>Recife, Pernambuco</p>
+      <p className={s.aboutLead}>Gosto de trabalhar com curadoria de conteúdo com IA, construir agentes e testar as respostas que eles dão. No desenvolvimento full stack, meu foco é criar produtos que resolvam problemas de negócio.</p>
+      <p className={s.aboutText}>Ciência da Computação na CESAR School, em Recife. Conclusão prevista para dezembro de 2028.</p>
       <div className={s.aboutLinks}><a href={profile.linkedin} {...external}><Linkedin size={17}/>LinkedIn</a><a href={profile.github} {...external}><Github size={17}/>GitHub</a><a href={`mailto:${profile.email}`}><Mail size={17}/>E-mail</a></div>
     </div>
-  </div></section>);
+  </div></div></section>);
 }
 
 function Curriculum() {

@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { t } from './i18n';
 import DecryptedText from './components/react-bits/DecryptedText';
+import LetterGlitch from './components/react-bits/LetterGlitch';
 import LanguageIntro from './LanguageIntro';
 import s from './KineticHero.module.css';
 
@@ -76,6 +77,11 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
   return <section ref={root} id="inicio" className={s.hero} aria-labelledby={phase==='choose'?'language-title':'hero-title'}>
     <h1 id="hero-title" className={s.srOnly} tabIndex={-1}>Arthur Moury</h1>
     <p className={s.srOnly}>{subtitle}</p>
+    {phase==='boot'&&!reduced&&<div className={s.bootCode} aria-hidden="true">
+      <LetterGlitch characters="01ABCDEF{}[]=+/&lt;&gt;" glitchColors={['#646b73','#a6acb3','#ececea']}
+        baseColor="#a6acb3" fontFamily="Sora, sans-serif" fontSize={14} baseOpacity={.28}
+        intro={false} density={.76} flow={.75} interactive={false} centerFade={.6} dpr={1.25}/>
+    </div>}
     <div ref={stage} className={s.stage}>
       <div className={s.still} aria-hidden="true"><div className={s.display}><strong>Arthur<br/>Moury.</strong><span>{subtitle}</span></div><i/><b/></div>
     </div>

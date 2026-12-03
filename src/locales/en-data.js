@@ -1,13 +1,10 @@
 export const dataMessages={
 'Saúde e cuidado':'Health and care',
-'O cuidado continua depois da consulta.':'Care continues after the appointment.',
-'Prescrições, horários e registros de doses em um só lugar. Pacientes e profissionais acompanham a rotina de cuidado com uma conexão autorizada pelo paciente.':'Prescriptions, schedules and dose records in one place. Patients and healthcare professionals keep track of care through a connection authorized by the patient.',
 'Captura da página pública':'Public page screenshot',
 'Aplicação':'Application',
 'Next.js, React e JavaScript.':'Next.js, React and JavaScript.',
 'GSAP, Motion e Lucide.':'GSAP, Motion and Lucide.',
 'Dados e documentos':'Data and documents',
-'Drizzle ORM, Vercel Blob, PDF.js e Tesseract.js para leitura de documentos.':'Drizzle ORM, Vercel Blob, PDF.js and Tesseract.js for document reading.',
 'Colaboração visual':'Visual collaboration',
 'Um espaço para pensar e construir junto.':'A space to think and build together.',
 'Quadro colaborativo com canvas infinito para conectar notas, imagens, desenhos e decisões. Reúne trabalho em equipe, pesquisa com evidências e um espaço privado que funciona offline.':'A collaborative infinite canvas for connecting notes, images, drawings and decisions. It brings together teamwork, evidence-based research and a private space that works offline.',
@@ -35,7 +32,6 @@ export const dataMessages={
 "Interface na Netlify e backend Python na Vercel, com testes automatizados e avaliação contínua.":"Frontend on Netlify and Python backend on Vercel, with automated tests and continuous evaluation.",
 "Inteligência territorial":"Territorial intelligence",
 "Um mapa para conectar dados e território.":"A map connecting data and places.",
-"Atuo como colaborador no Tyde, um painel de inteligência territorial do Recife. Mapas e indicadores de saneamento, chuva, maré e histórico epidemiológico conectam os oito Distritos Sanitários e os 94 bairros da cidade.":"I contribute to Tyde, a territorial intelligence dashboard for Recife. Maps and indicators covering sanitation, rainfall, tides and historical epidemiological records bring together the city’s eight Health Districts and 94 neighborhoods.",
 "Next.js, React e TypeScript.":"Next.js, React and TypeScript.",
 "Mapas":"Maps",
 "MapLibre GL e GeoJSON para as camadas de distritos e bairros.":"MapLibre GL and GeoJSON for district and neighborhood layers.",
@@ -93,7 +89,6 @@ export const dataMessages={
 'Projetos autorais':'Independent projects',
 'Desenvolvimento de produtos':'Product development',
 'Ideação de startups':'Startup ideation',
-'No Cortech, exploro como acompanhar um tratamento. No Betterway, como apoiar decisões financeiras. Na Sollie, como ajudar o produtor a planejar a safra.':'With Cortech, I explore how people keep track of treatment. With Betterway, how they make financial decisions. With Sollie, how growers plan a season.',
 'A Sollie, por exemplo, participou da pré-incubação 2026.1 do Porto Digital, onde trabalhamos a proposta de valor com a equipe.':'Sollie, for example, took part in Porto Digital’s 2026.1 pre-incubation program, where our team refined its value proposition.',
 'Sollie, gestão inteligente no campo':'Sollie, intelligent farm management'
 };

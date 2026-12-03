@@ -26,3 +26,5 @@
 @keyframes bootIn{from{opacity:0}to{opacity:1}}
 @keyframes bootOut{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.languageReveal{animation:none}}
+
+.bootCode{position:absolute;inset:0;pointer-events:none;animation:bootOut .55s 4.05s both}

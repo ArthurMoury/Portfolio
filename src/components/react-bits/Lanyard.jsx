@@ -586,14 +586,11 @@ const solvePin = (body, grab, target) => {
 
 const placeHanging = (sim, layout, intro) => {
   const { nodes, previous, velocities, body, anchor } = sim;
+  const angle = intro ? Math.PI / 18 : 0;
+  const segment = new THREE.Vector3(Math.sin(angle), -Math.cos(angle), 0).multiplyScalar(sim.rest);
   nodes[0].copy(anchor);
-  for (let i = 1; i <= JOINTS; i++) {
-    nodes[i].copy(nodes[i - 1]);
-    if (intro) nodes[i].x += sim.rest;
-    else nodes[i].y -= sim.rest;
-  }
-  body.quaternion.identity();
-  if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+  for (let i = 1; i <= JOINTS; i++) nodes[i].copy(nodes[i - 1]).add(segment);
+  body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle);
   body.hang.set(0, layout.hangY, 0);
   const offset = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
   body.position.copy(nodes[JOINTS]).sub(offset);
@@ -718,6 +715,7 @@ const stepSimulation = (sim, dt, physics, time) => {
 };
 
 const Lanyard = ({
+  portraitRef,
   frontImage,
   backImage,
   imageFit = 'cover',
@@ -882,7 +880,7 @@ const Lanyard = ({
     const mouth = new THREE.Vector3();
     const tuck = new THREE.Vector3();
     const curve = new THREE.CatmullRomCurve3(controls, false, 'centripetal');
-    const view = { width: 1, height: 1 };
+    const view = { width: 1, height: 1, left: 0, top: 0, portraitWidth: 1, portraitHeight: 1 };
     let layout = cardLayout('portrait', 0.3);
     let applied = {};
     let strapScale = STRAP_WIDTH;
@@ -929,12 +927,13 @@ const Lanyard = ({
 
     const frameView = () => {
       const s = settingsRef.current;
-      const aspect = view.width / view.height;
+      const aspect = view.portraitWidth / view.portraitHeight;
       let viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
       const minimumWidth = layout.width / 0.72;
       if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
       const viewWidth = viewHeight * aspect;
-      camera.aspect = aspect;
+      // Frame the portrait in its grid slot while rendering the strap and swing across the section.
+      camera.setViewOffset(view.portraitWidth, view.portraitHeight, -view.left, -view.top, view.width, view.height);
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
@@ -943,7 +942,7 @@ const Lanyard = ({
       foilUniforms.foilFill.value.set(3, -1, 4).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
       const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
-      const anchorY = viewHeight / 2 + 0.2;
+      const anchorY = viewHeight * (0.5 + view.top / view.portraitHeight) + 0.2;
       const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
@@ -970,7 +969,7 @@ const Lanyard = ({
         ring.position.set(0, layout.ringY, 0);
         applied.framingKey = '';
       }
-      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}`;
+      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}|${view.left}|${view.top}|${view.portraitWidth}|${view.portraitHeight}`;
       if (framingKey !== applied.framingKey) {
         frameView();
         if (!placed) {
@@ -1263,7 +1262,14 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const frame = portraitRef?.current ?? container;
+      const sceneBounds = container.getBoundingClientRect();
+      const portraitBounds = frame.getBoundingClientRect();
+      view.portraitWidth = Math.max(1, frame.clientWidth);
+      view.portraitHeight = Math.max(1, frame.clientHeight);
+      view.left = (portraitBounds.left - sceneBounds.left) * view.width / Math.max(1, sceneBounds.width);
+      view.top = (portraitBounds.top - sceneBounds.top) * view.height / Math.max(1, sceneBounds.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(view.width, view.height, false);
       apply();
       render();
@@ -1271,6 +1277,7 @@ const Lanyard = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    if (portraitRef?.current) resizeObserver.observe(portraitRef.current);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();
@@ -1305,7 +1312,7 @@ const Lanyard = ({
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, []);
+  }, [portraitRef]);
 
   return <div ref={containerRef} className={`lanyard ${className}`.trim()} style={style} />;
 };

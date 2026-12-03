@@ -4,7 +4,7 @@ const projectImage = id => projects.find(project => project.id === id).image;
 
 // A continuous strip of three full-height columns. Each image occupies one cell.
 const rows = [
-  ['/projects/cesar.webp', projectImage('freesb'), projectImage('betterway')],
+  ['/projects/roomi-scene.webp', projectImage('freesb'), projectImage('betterway')],
   [projectImage('nexo-ai'), projectImage('re-center'), '/projects/sollie-landing.webp'],
   ['formacao', '/projects/recenter-dashboard.webp', 'roomi'],
   [projectImage('tyde'), 'autoria', 'gaita-hero'],

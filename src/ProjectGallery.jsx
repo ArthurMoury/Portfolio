@@ -45,7 +45,6 @@ function ProjectDetail({ index, reduced, source, onClose }) {
       <div className={s.copy}>
         <p className={s.topic}>{project.topic}</p><p className={s.description}>{project.detail}</p>
         <ul className={s.stack} aria-label="Tecnologias">{project.tech.map(tech => <li key={tech}>{tech}</li>)}</ul>
-        <dl className={s.specs}>{project.implementation.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.text}</dd></div>)}</dl>
         <div className={s.actions}>
           {project.repo && !project.private
             ? <a href={'https://github.com/' + project.repo} {...external} aria-label={'GitHub de ' + project.name}><Github size={16}/>GitHub</a>

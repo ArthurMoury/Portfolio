@@ -74,13 +74,11 @@
 .close { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:50%; background:var(--surface); color:var(--light) }
 .detailBody { display:grid; grid-template-columns:minmax(0,1.03fr) minmax(0,1fr); gap:clamp(20px,3vw,40px); padding:clamp(18px,2.6vw,36px) }
 .preview img { width:100%; height:auto; border-radius:3px }
-.topic,.stack,.specs dt,.actions>span { font-size:.8rem; color:var(--muted-light) }
+.topic,.stack,.actions>span { font-size:.8rem; color:var(--muted-light) }
 .description { margin-top:10px; font-size:1rem; line-height:1.55 }
 .stack,.actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 15px }
 .stack { list-style:none; padding:0; margin:16px 0 0 }
-.specs { margin:20px 0 }
-.specs div { padding:9px 0; border-top:1px solid var(--line) }
-.specs dd { margin:4px 0 0; font-size:.9rem; line-height:1.45 }
+.actions { margin-top:20px }
 .actions a { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 15px; border:1px solid var(--line); border-radius:24px; font-size:.85rem }
 
 @media(max-width:699px) {

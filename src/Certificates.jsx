@@ -5,7 +5,20 @@ import { ScanLine } from 'lucide-react';
 import { certificates } from './data/certificates';
 import s from './Certificates.module.css';
 
-import BlurText from './components/react-bits/BlurText';
+import ShapeGrid from './components/react-bits/ShapeGrid';
+
+function CertificateTransition() {
+  const band = useRef(null);
+  const { scrollYProgress } = useScroll({ target: band, offset: ['start end', 'end start'] });
+  const scaleY = useTransform(scrollYProgress, [0, .4, 1], [.25, 1, .12]);
+  const opacity = useTransform(scrollYProgress, [0, .3, .65, 1], [0, .9, .8, 0]);
+  return <div ref={band} className={s.transition} aria-hidden="true">
+    <m.div className={s.gridPlane} style={{ scaleY, opacity }}>
+      <ShapeGrid shape="square" cellSize={40} direction="down" speed={.3} tiltX={24} fade={.4}
+        lineColor="#737980" hoverColor="#d4d8dc" twinkle={.2} clickCascade={false} dpr={1.25}/>
+    </m.div>
+  </div>;
+}
 
 function CertificateRow({ items, reverse=false, label, reduced, onOpen, modalOpen }) {
   const root = useRef(null), viewport = useRef(null), group = useRef(null);
@@ -74,7 +87,8 @@ const experiences=certificates.filter(c=>experienceTitles.test(c.title));
 const development=certificates.filter(c=>!experienceTitles.test(c.title));
 export default function Certificates({ reduced, onOpen, modalOpen }) {
   return localize(<LazyMotion features={domAnimation}><section id="certificados" className={s.section} aria-labelledby="certificates-title" data-context="faculdade">
-    <div className={s.heading}><h2 id="certificates-title">{reduced ? t('Certificados') : <BlurText text={t('Certificados')} animateBy="letters" direction="bottom" distance={24} delay={32} stepDuration={.3}/>}</h2><div className={s.carouselTools}><a className={s.driveLink} href="https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk" target="_blank" rel="noreferrer noopener">Ver pasta no Drive</a></div></div>
+    {!reduced && <CertificateTransition/>}
+    <div className={s.heading}><h2 id="certificates-title">{t('Certificados')}</h2><div className={s.carouselTools}><a className={s.driveLink} href="https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk" target="_blank" rel="noreferrer noopener">Ver pasta no Drive</a></div></div>
     <CertificateRow items={experiences} label="IA, nuvem e experiências" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen}/>
     <CertificateRow items={development} reverse label="Programação e dados" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen}/>
   </section></LazyMotion>);
