@@ -16,6 +16,7 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
   const [powered,setPowered]=useState(true);
   const subtitle=t('IA e Desenvolvimento');
   const label=useRef(subtitle);
+  const locked=!powered && (phase==='turn'||phase==='browse');
 
   useLayoutEffect(()=>{
     const hero=root.current, about=hero.parentElement.querySelector('#sobre');
@@ -27,7 +28,10 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
       if(!reduced){
         about.style.opacity=profileOpacity;
         about.style.visibility=profileOpacity?'visible':'hidden';
-        about.inert=scroll<.76;
+        about.inert=scroll<.96;
+        for(const [name,start,end] of [['badge',.52,.72],['heading',.72,.81],['text',.81,.91],['links',.91,.99]]){
+          about.style.setProperty('--reveal-'+name,gsap.parseEase('power2.out')(gsap.utils.clamp(0,1,(scroll-start)/(end-start))));
+        }
       }
       hero.style.visibility=scroll>=.998?'hidden':'visible';
       hero.style.setProperty('--boot',entry);
@@ -58,6 +62,7 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
       handset.removeEventListener('change',mountDevice);
       disposed=true;entry?.kill();scene.current?.dispose();scene.current=null;
       about.inert=false;
+      for(const name of ['badge','heading','text','links'])about.style.removeProperty('--reveal-'+name);
       for(const key of ['opacity','visibility','clip-path'])about.style.removeProperty(key);
       about.firstElementChild.style.removeProperty('transform');
     };
@@ -90,8 +95,26 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
     playback.current.powered=powered;
     render.current();
   },[powered]);
+  useLayoutEffect(()=>{
+    if(!locked || phase!=='browse')return;
+    const hero=root.current;
+    const blocked=[];
+    let branch=hero;
+    while(branch && !branch.hasAttribute('data-intro-locked')){
+      for(const sibling of branch.parentElement.children){
+        if(sibling!==branch && sibling instanceof HTMLElement && !sibling.inert){
+          sibling.inert=true;
+          blocked.push(sibling);
+        }
+      }
+      branch=branch.parentElement;
+    }
+    hero.querySelector('[aria-pressed]')?.focus({preventScroll:true});
+    return ()=>{for(const element of blocked)element.inert=false;};
+  },[locked,phase]);
   function startDrag(event) {
     if(!event.isPrimary || event.button!==0 || playback.current.scroll>.08)return;
+    if(!event.target.closest('button') && scene.current?.pressKey(event.clientX,event.clientY))return;
     const mouse=event.target.closest('[data-desk-mouse]');
     if(!mouse && (!scene.current?.phone || event.target.closest('button')))return;
     const state=playback.current;
@@ -114,7 +137,7 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
     }
     render.current();
   }
-  return <section data-power={powered?'on':'off'} ref={root}
+  return <section data-screen-lock={locked} data-power={powered?'on':'off'} ref={root}
     onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={()=>{drag.current=null;playback.current.mousePressed=false;render.current();}} id="inicio" className={s.hero} aria-labelledby={phase==='choose'?'language-title':'hero-title'}>
     <h1 id="hero-title" className={s.srOnly} tabIndex={-1}>Arthur Moury</h1>
     <p className={s.srOnly}>{subtitle}</p>
@@ -128,6 +151,12 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
     </div>
     <div ref={art} className={s.art} aria-hidden="true"/>
     <button type="button" className={s.power} aria-label={powered?t('Desligar tela'):t('Ligar tela')} aria-pressed={powered} onClick={()=>setPowered(value=>!value)}>⏻</button>
+    {locked&&<div className={s.powerNotice} role="status">
+      <button type="button" onClick={()=>setPowered(true)}>
+        <span aria-hidden="true">⏻</span>
+        <DecryptedText text={t('Ligue a tela para continuar')} animateOn="view" speed={28} sequential/>
+      </button>
+    </div>}
     <button type="button" data-desk-mouse className={s.mouse} aria-label={t('Mover mouse')} onClick={event=>{
       if(event.detail===0){playback.current.mouseX=playback.current.mouseX>.1?-.4:.4;render.current();}
     }}/>

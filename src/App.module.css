@@ -189,3 +189,9 @@ html:has([data-intro-locked=true]){overflow:hidden;scroll-behavior:auto}
   .opening,.opening>:global(#sobre),.aboutStage{min-height:100dvh}
   .opening>:global(#inicio),[data-intro-locked=true] .opening{height:100dvh}
 }
+
+.aboutStage > :global(.lanyard),.passStill{translate:0 calc((var(--reveal-badge,1) - 1)*32vh)}
+.aboutCopy h2{--item-progress:var(--reveal-heading,1)}
+.aboutCopy p{--item-progress:var(--reveal-text,1)}
+.aboutCopy .aboutLinks{--item-progress:var(--reveal-links,1)}
+.aboutCopy :is(h2,p,.aboutLinks){opacity:var(--item-progress);translate:0 calc((1 - var(--item-progress))*18px)}

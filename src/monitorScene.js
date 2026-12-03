@@ -105,7 +105,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
     ink.fillText(subtitle,phone?55:99,phone?806:592);
     faceMap.needsUpdate=true;
   }
-  let led, mouse;
+  let led, mouse, keys;
   if(!phone){
     powerButton=led=part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
     part(.45,1.34,.28,0,-1.58,-.24,aluminum,.07).rotation.x = -.12;
@@ -114,7 +114,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
     // Compact keyboard in front of the stand, clear of the mouse travel area.
     part(2.42,.07,.68,-.13,-2.20,.82,aluminum,.03);
     const keyShape=new THREE.BoxGeometry(.138,.038,.102);
-    const keys=new THREE.InstancedMesh(keyShape,graphite,61);
+    keys=new THREE.InstancedMesh(keyShape,graphite,61);
     const transform=new THREE.Object3D();
     let index=0;
     for(let row=0;row<5;row++){
@@ -125,6 +125,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
         transform.position.set(x-.13,-2.15,.57+row*.122);
         transform.scale.set(spacebar?9:1,1,1);
         transform.updateMatrix();
+        keys.setColorAt(index,new THREE.Color(0xffffff));
         keys.setMatrixAt(index++,transform.matrix);
       }
     }
@@ -229,6 +230,34 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
       about.firstElementChild.style.removeProperty('transform');
     }
   }
+  const raycaster=new THREE.Raycaster();
+  let releaseKey;
+  function pressKey(clientX,clientY){
+    if(!keys || playback.scroll>.08)return false;
+    const rect=host.getBoundingClientRect();
+    raycaster.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),camera);
+    const hit=raycaster.intersectObject(keys,false)[0];
+    if(!hit)return false;
+    releaseKey?.();
+    const index=hit.instanceId, rest=new THREE.Matrix4();
+    keys.getMatrixAt(index,rest);
+    const down=rest.clone();
+    down.elements[13]-=.023;
+    function paint(matrix,color){
+      keys.setMatrixAt(index,matrix);
+      keys.setColorAt(index,color);
+      keys.instanceMatrix.needsUpdate=keys.instanceColor.needsUpdate=true;
+      draw();
+    }
+    paint(down,new THREE.Color(3,3,3));
+    const timer=setTimeout(()=>releaseKey?.(),160);
+    releaseKey=()=>{
+      clearTimeout(timer);
+      releaseKey=null;
+      paint(rest,new THREE.Color(1,1,1));
+    };
+    return true;
+  }
   function fit() {
     width=host.clientWidth;
     height=host.clientHeight;
@@ -259,8 +288,9 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   Promise.all([document.fonts.load('450 145px Sora'),document.fonts.load('450 34px Hanken')]).then(()=>{
     if(!disposed){paintDisplay();draw();}
   });
-  return {phone,draw, setSubtitle(value){subtitle=value;paintDisplay();draw();}, dispose() {
+  return {phone,draw,pressKey, setSubtitle(value){subtitle=value;paintDisplay();draw();}, dispose() {
     disposed=true;
+    releaseKey?.();
     resize.disconnect();
     document.removeEventListener('visibilitychange',draw);
     monitor.traverse(node=>{node.geometry?.dispose();if(node.isInstancedMesh)node.dispose();});

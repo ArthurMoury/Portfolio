@@ -13,7 +13,7 @@ function paintCell(cell, layout, matrix, pose, destination, zoom, dim) {
   if (!zoom || cell.lap === undefined) cell.lap = lap;
   const visibleRow = movingRow - 7 * cell.lap;
   const y = (visibleRow - 3) * pitchY;
-  const planeX = width * (layout.narrow ? .5 : .48 - .055 * entry) + matrix.m11 * x + matrix.m21 * y;
+  const planeX = width * (layout.narrow ? .5 : .465 - .055 * entry) + matrix.m11 * x + matrix.m21 * y;
   const planeY = height * (layout.narrow ? .50 : .57) + matrix.m12 * x + matrix.m22 * y;
   const originX = mix(width / 2 + x * .87, planeX, entry);
   const originY = mix(tileHeight * .55 + (visibleRow - 3) * pitchY * .48 - Math.abs(col - 1) * pitchY * .26, planeY, entry);

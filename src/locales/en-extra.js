@@ -35,7 +35,7 @@ export const extraMessages = {
   'O sensor BMP180 mede a pressão do ar no canal.':'The BMP180 sensor measures air pressure inside the channel.',
   'O Arduino converte a leitura em um comando para o jogo.':'The Arduino turns the reading into a game input.',
   'Protótipo da gaita adaptada com cinco canais de sopro':'Adapted harmonica prototype with five breath channels',
-  'Entrar':'Enter', 'Pausar':'Pause', 'Continuar':'Resume', 'IA e Desenvolvimento':'AI and Development', 'Ligar tela':'Turn screen on', 'Desligar tela':'Turn screen off', 'Fonte':'Source',
+  'Entrar':'Enter', 'Pausar':'Pause', 'Continuar':'Resume', 'IA e Desenvolvimento':'AI and Development', 'Ligue a tela para continuar':'Turn on the screen to continue', 'Ligar tela':'Turn screen on', 'Desligar tela':'Turn screen off', 'Fonte':'Source',
   'Protótipo do Gaita Hero com quatro entradas de sopro': 'Gaita Hero prototype with four breath inputs',
   'Sopro': 'Breath', 'Comando': 'Game input', 'Rotina': 'Routine', 'Automação': 'Automation', 'Configuração':'Configuration', 'Resort 3D':'3D resort', 'Estimativa':'Estimate',
   "Desenvolvo software e automações.": "I build software and automations.",

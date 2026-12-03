@@ -53,3 +53,7 @@
   .mouse{display:none}
   .power{left:var(--power-x,calc(50% + min(35vw,16.5svh)));top:var(--power-y,42%);font-size:0;text-shadow:none}
 }
+
+html:has([data-screen-lock=true]){overflow:hidden;overscroll-behavior:none}
+.powerNotice{position:absolute;z-index:5;left:50%;bottom:max(4svh,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:94vw}
+.powerNotice button{display:flex;align-items:center;gap:.7em;min-height:44px;padding:.7em 1.2em;border:1px solid #73777e;border-radius:2em;background:#181b20;color:#efefed;font:inherit}
