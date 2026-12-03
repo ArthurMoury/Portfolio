@@ -190,7 +190,8 @@ html:has([data-intro-locked=true]){overflow:hidden;scroll-behavior:auto}
   .opening>:global(#inicio),[data-intro-locked=true] .opening{height:100dvh}
 }
 
-.aboutStage > :global(.lanyard),.passStill{translate:0 calc((var(--reveal-badge,1) - 1)*32vh)}
+/* Keep the lanyard container in place while its canvas drops, so camera framing uses the resting position. */
+.aboutStage > :global(.lanyard) canvas,.passStill{translate:0 calc((var(--reveal-badge,1) - 1)*32vh)}
 .aboutCopy h2{--item-progress:var(--reveal-heading,1)}
 .aboutCopy p{--item-progress:var(--reveal-text,1)}
 .aboutCopy .aboutLinks{--item-progress:var(--reveal-links,1)}
