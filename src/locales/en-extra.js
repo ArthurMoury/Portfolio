@@ -4,6 +4,9 @@ const certificateTitles=[
 'Pre-incubation 2026.1, Sollie','Claude Code 101','Claude 101','Introduction to Claude Cowork','Introduction to Agent Skills','Pre-incubation Program 2026.1','Vem Curtir o CESAR, exhibitor','AWS Cloud Foundations','Coding Challenges: Logic and Computational Thinking','Control Structures in Java','Java Programming Fundamentals','Project Challenges: Build a Winning Portfolio','Version Control with Git and GitHub','Introduction to Java and Its Development Environment','Introduction to the CI&T Bootcamp, Java & AWS Backend','Java Development Environment','Introduction to the Java Platform','Introduction to the Decola Tech Experience','PyLab Experience, workshop instructor','Contributing to an Open Source Project on GitHub','REC’n’Play Festival 2025','Selected for the Santander Bootcamp 2025','Python Essentials 1','5th TechDesign Showcase','Introduction to REST Applications','Decola Tech Avanade 2025 Launch Livestream','Data with Python Immersion','JavaScript Essentials 1','Spring Environment Setup'
 ];
 export const extraMessages = {
+  'Ligar monitor':'Turn monitor on',
+  'Desligar monitor':'Turn monitor off',
+  'Mover mouse':'Move mouse',
   "Reúne gastos, investimentos e planejamento para quem precisa decidir quanto pode gastar hoje sem perder de vista os próximos meses.": "Brings spending, investments and planning together to help people decide what they can spend today while keeping the coming months in view.",
   "Projeto autoral na área de saúde.": "An independent project in healthcare.",
   "Marca do projeto": "Project logo",

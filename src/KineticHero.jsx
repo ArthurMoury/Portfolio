@@ -9,9 +9,9 @@ import s from './KineticHero.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function KineticHero({reduced,phase,onChoose,onFinish}) {
+export default function KineticHero({reduced,phase,onPower,onChoose,onFinish}) {
   const root=useRef(null), art=useRef(null), stage=useRef(null), scene=useRef(null);
-  const playback=useRef({entry:0,turn:0,scroll:0});
+  const playback=useRef({entry:0,turn:0,scroll:0,powered:true,yaw:0,pitch:0,mouseX:0,mouseZ:0,mousePressed:false});
   const render=useRef(null);
   const subtitle=t('Software e automação');
   const label=useRef(subtitle);
@@ -47,7 +47,7 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
       scene.current?.dispose();
       scene.current=buildScene(art.current,stage.current,about,state,label.current,handset.matches);
     }
-    if(!reduced)import('./monitorScene').then(({mountMonitor})=>{
+    import('./monitorScene').then(({mountMonitor})=>{
       if(disposed)return;
       buildScene=mountMonitor;
       mountDevice();
@@ -84,7 +84,39 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
     return ()=>{flight.kill();playback.current.scroll=0;};
   },[phase,reduced]);
 
-  return <section ref={root} id="inicio" className={s.hero} aria-labelledby={phase==='choose'?'language-title':'hero-title'}>
+  const drag=useRef(null);
+  useLayoutEffect(()=>{
+    const state=playback.current;
+    state.powered=phase!=='off';
+    if(phase==='off'){state.turn=0;state.scroll=0;window.scrollTo({top:0,behavior:'instant'});}
+    render.current();
+  },[phase]);
+  function startDrag(event) {
+    if(!event.isPrimary || event.button!==0 || playback.current.scroll>.08)return;
+    const mouse=event.target.closest('[data-desk-mouse]');
+    if(!mouse && (!scene.current?.phone || event.target.closest('button')))return;
+    const state=playback.current;
+    state.mousePressed=Boolean(mouse);
+    render.current();
+    drag.current={id:event.pointerId,mouse,x:event.clientX,y:event.clientY,yaw:state.yaw,pitch:state.pitch,mx:state.mouseX,mz:state.mouseZ};
+    event.target.setPointerCapture(event.pointerId);
+  }
+  function moveDrag(event){
+    const start=drag.current;
+    if(!start || event.pointerId!==start.id)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    const state=playback.current, clamp=gsap.utils.clamp;
+    if(start.mouse){
+      state.mouseX=clamp(-.65,.55,start.mx+dx/root.current.clientWidth*7);
+      state.mouseZ=clamp(-.55,.5,start.mz+dy/root.current.clientHeight*8);
+    }else{
+      state.yaw=clamp(-.48,.48,start.yaw+dx*.006);
+      state.pitch=clamp(-.18,.18,start.pitch+dy*.003);
+    }
+    render.current();
+  }
+  return <section data-power={phase==='off'?'off':'on'} ref={root}
+    onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={()=>{drag.current=null;playback.current.mousePressed=false;render.current();}} id="inicio" className={s.hero} aria-labelledby={phase==='choose'?'language-title':'hero-title'}>
     <h1 id="hero-title" className={s.srOnly} tabIndex={-1}>Arthur Moury</h1>
     <p className={s.srOnly}>{subtitle}</p>
     {phase==='boot'&&!reduced&&<div className={s.bootCode} aria-hidden="true">
@@ -96,7 +128,11 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
       <div className={s.still} aria-hidden="true"><div className={s.display}><strong>Arthur<br/>Moury.</strong><span>{subtitle}</span></div><i/><b/></div>
     </div>
     <div ref={art} className={s.art} aria-hidden="true"/>
-    {phase!=='browse'&&<div className={s.glass}>{phase==='boot'?<div className={s.bootScreen} role="status" aria-label="Inicializando / Starting up">
+    <button type="button" className={s.power} aria-label={phase==='off'?t('Ligar monitor'):t('Desligar monitor')} aria-pressed={phase!=='off'} onClick={onPower}>⏻</button>
+    <button type="button" data-desk-mouse className={s.mouse} aria-label={t('Mover mouse')} onClick={event=>{
+      if(event.detail===0){playback.current.mouseX=playback.current.mouseX>.1?-.4:.4;render.current();}
+    }}/>
+    {phase!=='off'&&phase!=='browse'&&<div className={s.glass}>{phase==='boot'?<div className={s.bootScreen} role="status" aria-label="Inicializando / Starting up">
         <strong><DecryptedText text="Arthur Moury" animateOn="view" speed={165} sequential characters="01ABCDEF"/></strong>
         <i className={s.bootTrack} aria-hidden="true"/>
       </div>:<div className={s.languageReveal}><LanguageIntro onChoose={onChoose} disabled={phase!=='choose'}/></div>}</div>}

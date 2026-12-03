@@ -60,6 +60,8 @@ export function useCareerWall(sectionRef, reduced) {
     function draw(now) {
       frame = 0;
       if (disposed || !layout || document.hidden) return;
+      // Keep the ambient drift light on handheld GPUs while preserving native scroll.
+      if(layout.narrow && lastTime && now-lastTime<30){queue();return;}
       const top = section.getBoundingClientRect().top;
       const distance = clamp(inset - top, 0, travel);
       const entry = smooth((innerHeight - top) / Math.max(1, innerHeight - inset));
@@ -70,7 +72,7 @@ export function useCareerWall(sectionRef, reduced) {
       const chapter = chapters[index];
       const dest = placements[index];
       if (lastDistance !== null) drift += Math.abs(distance - lastDistance) / (layout.height * 2.8);
-      if (!layout.narrow && near && lastTime) drift += Math.min(50, now - lastTime) * .00010;
+      if (near && lastTime) drift += Math.min(50, now - lastTime) * .00010;
       lastDistance = distance;
       lastTime = now;
       const pose = {
@@ -97,7 +99,7 @@ export function useCareerWall(sectionRef, reduced) {
         item.identity.style.transform = `translate(${dest.titleX + offset}px,${dest.titleY - pan}px)`;
         item.copy.style.transform = `translate(${dest.copyX + offset}px,${dest.copyY - pan}px)`;
       }
-      if (!layout.narrow && near && top < innerHeight && top + travel + layout.height > inset) queue();
+      if (near && top < innerHeight && top + travel + layout.height > inset) queue();
       else lastTime = 0;
     }
 

@@ -105,11 +105,21 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
     ink.fillText(subtitle,phone?55:99,phone?806:592);
     faceMap.needsUpdate=true;
   }
-  let led;
+  let led, mouse;
   if(!phone){
     led=part(.07,.012,.008,2.27,-1.406,.13,lamp,.003);
     part(.45,1.34,.28,0,-1.58,-.24,aluminum,.07).rotation.x = -.12;
     part(1.68,.09,1.0,0,-2.22,-.06,aluminum,.043);
+    part(5.85,.025,1.93,.18,-2.253,.06,bezel,.012);
+    mouse=new THREE.Group();
+    monitor.add(mouse);
+    const shell=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),aluminum);
+    shell.scale.set(.205,.122,.33);
+    mouse.add(shell);
+    const wheel=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),graphite);
+    wheel.scale.set(.033,.043,.086);
+    wheel.position.set(0,.106,-.075);
+    mouse.add(wheel);
     // The foot sits flush on the desktop throughout the camera orbit.
     part(7.2,.14,2.6,0,-2.335,0,graphite,.055);
     for (const x of [-3.12,3.12]) {
@@ -142,11 +152,17 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
     signal.scale.x=1;
     signalMaterial.opacity=wake*(1-off);
     signal.visible=progress<.62 && wake>0;
-    if(led)led.visible=signal.visible;
+    glass.color.setHex(playback.powered?0xffffff:0x111111);
+    signal.visible=signal.visible && playback.powered;
+    if(led)led.visible=playback.powered;
+    if(mouse){
+      mouse.position.set(2.05+playback.mouseX,-2.17,.18+playback.mouseZ);
+      mouse.rotation.x=playback.mousePressed?-.085:0;
+    }
     const align = THREE.MathUtils.smoothstep(progress,0,.65);
     const zoom = THREE.MathUtils.smootherstep(progress,.06,1);
     const orbit=(.25*turn+.28*Math.sin(Math.PI*turn))*(1-align);
-    monitor.rotation.set(.06*turn*(1-align),0,-.014*turn*(1-align));
+    monitor.rotation.set((.06*turn+(phone?playback.pitch:0))*(1-align),phone?playback.yaw*(1-align):0,-.014*turn*(1-align));
     const radius=THREE.MathUtils.lerp(distance*(1+.20*(1-entry)-.06*Math.sin(Math.PI*turn)),finish,zoom);
     camera.position.set(Math.sin(orbit)*radius,((1-entry)*.08+.035*Math.sin(Math.PI*turn))*radius,Math.cos(orbit)*radius);
     camera.lookAt(0,0,0);
@@ -165,6 +181,16 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
 
     renderer.render(scene,camera);
     host.dataset.ready = 'true';
+    if(mouse){
+      const style=host.parentElement.style;
+      for(const [key,object] of [['mouse',mouse],['power',led]]){
+        object.getWorldPosition(point).project(camera);
+        style.setProperty('--'+key+'-x',((point.x+1)*width/2)+'px');
+        style.setProperty('--'+key+'-y',((1-point.y)*height/2)+'px');
+      }
+    }
+    host.parentElement.style.setProperty('--hand-yaw',(phone?playback.yaw:0)+'rad');
+    host.parentElement.style.setProperty('--hand-pitch',(phone?playback.pitch:0)+'rad');
     if(turn<1){
       point.copy(panel.position).applyMatrix4(monitor.matrixWorld).project(camera);
       host.parentElement.style.setProperty('--glass-x',((point.x+1)*width/2)+'px');
@@ -214,7 +240,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   Promise.all([document.fonts.load('450 145px Sora'),document.fonts.load('450 34px Hanken')]).then(()=>{
     if(!disposed){paintDisplay();draw();}
   });
-  return {draw, setSubtitle(value){subtitle=value;paintDisplay();draw();}, dispose() {
+  return {phone,draw, setSubtitle(value){subtitle=value;paintDisplay();draw();}, dispose() {
     disposed=true;
     resize.disconnect();
     document.removeEventListener('visibilitychange',draw);

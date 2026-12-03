@@ -38,3 +38,17 @@
   .still::before{content:"";position:absolute;top:3%;left:40%;width:20%;height:2%;border-radius:20px;background:#090a0c;z-index:1}
   .glass{top:var(--glass-y,50%);max-width:min(60vw,29svh)}
 }
+.power,.mouse{position:absolute;z-index:3;transform:translate(-50%,-50%);width:44px;height:44px;background:transparent;border:0;touch-action:none}
+.power{left:var(--power-x,80%);top:var(--power-y,70%);color:#e5e5e5;font:16px/1 Sora,sans-serif;text-shadow:0 0 4px black}
+.power:hover,.power:focus-visible{color:white;text-shadow:0 0 6px white}
+.mouse{left:var(--mouse-x,75%);top:var(--mouse-y,80%);cursor:grab}
+.mouse:active{cursor:grabbing}
+.hero[data-power=off] .still .display{opacity:0}
+.hero:not(:has(.art[data-ready=true])) .mouse{display:none}
+@media(max-width:700px),(pointer:coarse) and (max-height:500px) and (max-width:1000px){
+  .hero{touch-action:pan-y}
+  .hero:has(.languageReveal),.hero:has(.bootScreen){touch-action:none}
+  .glass{transform:translate(-50%,-50%) perspective(600px) rotateY(var(--hand-yaw,0rad)) rotateX(var(--hand-pitch,0rad))}
+  .power,.mouse{display:none}
+  .hero[data-power=off] .power{display:block;left:50%;top:50%}
+}
