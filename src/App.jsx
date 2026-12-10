@@ -48,7 +48,7 @@ function Navigation({ activeSection, visible }) {
   return localize(<header inert={!visible} className={`${s.navigation} ${visible?s.navigationVisible:''}`} onKeyDown={keys}>
     <div className={`${s.container} ${s.navInner}`}>
       <a className={s.navHome} href="#inicio" aria-label="Voltar ao início"><img draggable={false} src="/images/arthur-profile.webp" alt="" width="32" height="32"/><span>Arthur Moury</span></a>
-      <nav id="site-menu" className={`${s.navLinks} ${open?s.navOpen:''}`} aria-label="Navegação principal">{[['sobre','Quem sou'],['projetos','Projetos'],['trajetoria','Trajetória'],['certificados','Certificados']].map(([id,label])=>localize(<a key={id} href={`#${id}`} onClick={close} aria-current={activeSection===id?'location':undefined}>{label}</a>))}</nav>
+      <nav id="site-menu" className={`${s.navLinks} ${open?s.navOpen:''}`} aria-label="Navegação principal">{[['sobre','Quem sou'],['projetos','Projetos'],['trajetoria','Trajetória'],['pratica-ia','IA na prática'],['certificados','Certificados']].map(([id,label])=>localize(<a key={id} href={`#${id}`} onClick={close} aria-current={activeSection===id?'location':undefined}>{label}</a>))}</nav>
       <div className={s.navActions}><LanguageSwitch/><a href="#contato" onClick={close} className={s.navContact} aria-label="Vamos conversar" aria-current={activeSection==='contato'?'location':undefined}><span>Vamos conversar</span><ArrowUpRight size={16} /></a><button ref={menu} className={s.menuButton} aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="site-menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
     </div>
   </header>);
@@ -197,6 +197,16 @@ export default function App() {
         </div>
         <ProjectGallery reduced={reduced}/>
         <Career reduced={reduced}/>
+        <section id="pratica-ia" className={s.aiPractice} aria-labelledby="ai-practice-title">
+          <div className={s.container}>
+            <h2 id="ai-practice-title">Como trabalho com IA</h2>
+            <ol>
+              <li><h3>Escolher as fontes</h3><p>Parto das perguntas que o agente precisa responder para decidir quais documentos ele pode consultar.</p></li>
+              <li><h3>Construir o agente</h3><p>Defino as instruções e quando o agente deve buscar informação ou pedir mais contexto.</p></li>
+              <li><h3>Testar as respostas</h3><p>Comparo a resposta com a fonte e testo também perguntas que os documentos deixam em aberto.</p></li>
+            </ol>
+          </div>
+        </section>
         <Certificates reduced={reduced} onOpen={setImage} modalOpen={!!image}/>
         <Curriculum/>
         <Contact reduced={reduced}/>

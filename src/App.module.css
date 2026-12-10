@@ -196,3 +196,11 @@ html:has([data-intro-locked=true]){overflow:hidden;scroll-behavior:auto}
 .aboutCopy p{--item-progress:var(--reveal-text,1)}
 .aboutCopy .aboutLinks{--item-progress:var(--reveal-links,1)}
 .aboutCopy :is(h2,p,.aboutLinks){opacity:var(--item-progress);translate:0 calc((1 - var(--item-progress))*18px)}
+
+.aiPractice{background:var(--deepest);color:var(--light);padding-block:var(--section-space)}
+.aiPractice h2{font-size:clamp(2.4rem,5vw,5rem);font-weight:500;line-height:1.05;letter-spacing:-.055em}
+.aiPractice ol{list-style:none;margin:clamp(32px,5vw,70px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,64px)}
+.aiPractice li{border-top:1px solid var(--line);padding-top:18px}
+.aiPractice h3{font-size:clamp(1.2rem,2vw,1.6rem);font-weight:500}
+.aiPractice p{margin-top:10px;color:var(--muted-light);max-width:38ch}
+@media(max-width:700px){.aiPractice ol{grid-template-columns:1fr}}

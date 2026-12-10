@@ -4,6 +4,14 @@ const certificateTitles=[
 'Pre-incubation 2026.1, Sollie','Claude Code 101','Claude 101','Introduction to Claude Cowork','Introduction to Agent Skills','Pre-incubation Program 2026.1','Vem Curtir o CESAR, exhibitor','AWS Cloud Foundations','Coding Challenges: Logic and Computational Thinking','Control Structures in Java','Java Programming Fundamentals','Project Challenges: Build a Winning Portfolio','Version Control with Git and GitHub','Introduction to Java and Its Development Environment','Introduction to the CI&T Bootcamp, Java & AWS Backend','Java Development Environment','Introduction to the Java Platform','Introduction to the Decola Tech Experience','PyLab Experience, workshop instructor','Contributing to an Open Source Project on GitHub','REC’n’Play Festival 2025','Selected for the Santander Bootcamp 2025','Python Essentials 1','5th TechDesign Showcase','Introduction to REST Applications','Decola Tech Avanade 2025 Launch Livestream','Data with Python Immersion','JavaScript Essentials 1','Spring Environment Setup'
 ];
 export const extraMessages = {
+  'IA na prática':'AI in practice',
+  'Como trabalho com IA':'How I work with AI',
+  'Escolher as fontes':'Choosing sources',
+  'Parto das perguntas que o agente precisa responder para decidir quais documentos ele pode consultar.':'I start with the questions the agent needs to answer and use them to choose its sources.',
+  'Construir o agente':'Building the agent',
+  'Defino as instruções e quando o agente deve buscar informação ou pedir mais contexto.':'I write the instructions and decide when the agent should look up information or ask for more context.',
+  'Testar as respostas':'Testing responses',
+  'Comparo a resposta com a fonte e testo também perguntas que os documentos deixam em aberto.':'I check the answer against its source and also test questions the documents leave unanswered.',
   'Ligar monitor':'Turn monitor on',
   'Desligar monitor':'Turn monitor off',
   'Mover mouse':'Move mouse',
