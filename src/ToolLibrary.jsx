@@ -15,7 +15,10 @@ const groups = {
   'Automação de testes': [siPytest],
   'Dados e infraestrutura': [{title:'SQL', mark:'SQL'}, siPostgresql, siSupabase, siDocker, siGooglecloud, siGit],
 };
-const all = Object.values(groups).flat();
+const categories=Object.values(groups);
+const all=Array.from({length:Math.max(...categories.map(group=>group.length))},(_,row)=>
+  categories.map(group=>group[row]).filter(Boolean)
+).flat();
 
 export default function ToolLibrary({reduced}) {
   const [filter,setFilter] = useState('Todas');
@@ -24,7 +27,7 @@ export default function ToolLibrary({reduced}) {
   useEffect(()=>{
     let disposed = false, cleanup;
     import('./toolKeys').then(({mountKeys})=>{
-      if(!disposed) cleanup = mountKeys(grid.current,tools,reduced);
+      if(!disposed) cleanup = mountKeys(grid.current,tools,reduced,tools.map(tool=>categories.findIndex(group=>group.includes(tool))));
     }).catch(()=>{}); // The labels and filters also work without WebGL.
     return ()=>{ disposed=true; cleanup?.(); };
   },[tools,reduced]);
@@ -51,7 +54,6 @@ export default function ToolLibrary({reduced}) {
     observer.observe(rail);
     const events=new AbortController();
     const options={signal:events.signal};
-    rail.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')resumeAt=performance.now()+900;},options);
     rail.addEventListener('pointerleave',()=>{paused=false;},options);
     rail.addEventListener('pointerdown',()=>{paused=true;},options);
     function resume(){
