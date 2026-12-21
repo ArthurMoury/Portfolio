@@ -58,7 +58,7 @@ function Navigation({ activeSection, visible }) {
 function About({showLanyard}) {
   const portrait = useRef(null);
   return localize(<section id="sobre" className={s.about} aria-labelledby="about-title" data-context="pessoa"><div className={s.aboutStage}>
-    {showLanyard&&<Suspense fallback={null}><Lanyard portraitRef={portrait} frontImage="/images/arthur-profile.webp" size={.7} cardColor="#232629" strapColor="#52565a" breeze={.24} finish="matte" /></Suspense>}
+    {showLanyard&&<Suspense fallback={null}><Lanyard portraitRef={portrait} frontImage="/images/arthur-profile.webp" size={.7} cardColor="#232629" strapColor="#52565a" elasticity={.8} damping={.42} breeze={.18} finish="matte" /></Suspense>}
     <div className={`${s.container} ${s.aboutGrid}`}>
     <figure ref={portrait} className={s.aboutPortrait} data-about-photo aria-label="Arthur Moury"><div className={s.passStill}><img draggable={false} src="/images/arthur-profile.webp" width="960" height="960" alt="Arthur Moury"/><strong>Arthur Moury</strong></div>
     </figure>

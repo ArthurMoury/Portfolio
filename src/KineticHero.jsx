@@ -28,7 +28,7 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
       if(!reduced){
         about.style.opacity=profileOpacity;
         about.style.visibility=profileOpacity?'visible':'hidden';
-        about.inert=scroll<.96;
+        about.inert=scroll<.72;
         for(const [name,start,end] of [['badge',.52,.72],['heading',.72,.81],['text',.81,.91],['links',.91,.99]]){
           about.style.setProperty('--reveal-'+name,gsap.parseEase('power2.out')(gsap.utils.clamp(0,1,(scroll-start)/(end-start))));
         }

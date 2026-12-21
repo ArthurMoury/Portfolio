@@ -79,16 +79,16 @@ export function useCareerWall(sectionRef, reduced) {
           const source=cells.find(cell=>cell.featured && cell.index===index);
           const row=(source.row+drift+source.col*.16)%7;
           const advance=row>=2.4 && row<=3.5 ? 0 : (3-row+7)%7;
-          approach={index,start:now,from:drift,advance,duration:Math.min(650,advance*155)};
+          approach={index,start:now,from:drift,advance,duration:Math.min(1650,advance*780)};
         }
         const elapsed=now-approach.start;
         drift=approach.from+approach.advance*smooth(elapsed/Math.max(1,approach.duration));
-        zoom=requestedZoom*smooth((elapsed-approach.duration-75)/280);
+        zoom=requestedZoom*smooth((elapsed-approach.duration-100)/480);
       }else{
         approach=null;
-        if(lastDistance!==null)drift+=Math.abs(distance-lastDistance)/(layout.height*2.8);
+        if(lastDistance!==null)drift+=Math.abs(distance-lastDistance)/(layout.height*5);
       }
-      if(near && lastTime && !approach)drift+=Math.min(50,now-lastTime)*.00010;
+      if(near && lastTime && !approach)drift+=Math.min(50,now-lastTime)*.000055;
       lastDistance = distance;
       lastTime = now;
       const pose = {
