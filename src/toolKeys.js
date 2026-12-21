@@ -34,7 +34,7 @@ export function mountKeys(grid,tools,reduced){
   const finish=new THREE.MeshStandardMaterial({color:0x454950,roughness:.38,metalness:.52});
   const keys=Array.from(grid.querySelectorAll('[data-key]'),(element,index)=>{
     const key=new THREE.Mesh(shell,finish.clone());
-    const logo=new THREE.Mesh(face,makeLegend(tools[index]));
+    const logo=new THREE.Mesh(face,makeLegend(tools[index%tools.length]));
     logo.position.z=.122;
     key.add(logo);
     scene.add(key);
@@ -59,9 +59,12 @@ export function mountKeys(grid,tools,reduced){
       item.tilt.lerp(item.targetTilt,.16);
       if(item.tilt.distanceToSquared(item.targetTilt)>.00001)moving=true;
       const lift=reduced?0:item.amount;
-      item.key.rotation.set(.39*(1-lift)+item.tilt.y,item.tilt.x-.14*(1-lift),0);
-      item.key.position.y=item.y+item.size*.07*lift;
-      item.key.scale.setScalar(item.size*(1+.12*lift));
+      const side=THREE.MathUtils.clamp((item.key.position.x-camera.left)/grid.clientWidth*2-1,-1,1);
+      const curve=reduced?0:side*side;
+      item.key.rotation.set(.28*(1-lift)+item.tilt.y,item.tilt.x-side*.48*(1-lift),side*.08*(1-lift));
+      item.element.parentElement.style.setProperty('--rise',(-curve*item.size*.22)+'px');
+      item.key.position.y=item.y+item.size*(.07*lift+.22*curve);
+      item.key.scale.setScalar(item.size*(1+.1*lift-.16*curve));
       item.key.material.emissive.setScalar(.13*item.amount);
     }
     renderer.render(scene,camera);

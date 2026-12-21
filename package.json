@@ -20,6 +20,6 @@
     "react-dom": "latest",
     "simple-icons": "^16.41.0",
     "three": "^0.186.1",
-    "vite": "latest"
+    "vite": "8.4.4"
   }
 }

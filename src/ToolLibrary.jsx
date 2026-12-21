@@ -29,6 +29,39 @@ export default function ToolLibrary({reduced}) {
     return ()=>{ disposed=true; cleanup?.(); };
   },[tools,reduced]);
   const drag=useRef(null);
+  useEffect(()=>{
+    if(reduced)return;
+    const rail=grid.current;
+    let frame,previous=0,offset=0,visible=false,paused=false,resumeAt=0;
+    function tick(now){
+      const limit=rail.scrollWidth-rail.clientWidth;
+      if(limit>1 && !paused && !drag.current && now>resumeAt && !rail.matches(':focus-visible')){
+        const cycle=rail.scrollWidth/2;
+        offset=(offset+Math.min(now-previous,50)*.032)%cycle;
+        rail.scrollLeft=offset;
+      }else offset=rail.scrollLeft;
+      previous=now;
+      frame=requestAnimationFrame(tick);
+    }
+    const observer=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      cancelAnimationFrame(frame);
+      if(visible)frame=requestAnimationFrame(tick);
+    });
+    observer.observe(rail);
+    const events=new AbortController();
+    const options={signal:events.signal};
+    rail.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')resumeAt=performance.now()+900;},options);
+    rail.addEventListener('pointerleave',()=>{paused=false;},options);
+    rail.addEventListener('pointerdown',()=>{paused=true;},options);
+    function resume(){
+      paused=false;
+      resumeAt=performance.now()+1800;
+    }
+    for(const type of ['pointerup','pointercancel'])rail.addEventListener(type,resume,options);
+    rail.addEventListener('wheel',()=>{resumeAt=performance.now()+1800;},options);
+    return ()=>{observer.disconnect();cancelAnimationFrame(frame);events.abort();drag.current=null;};
+  },[tools,reduced]);
   function startDrag(event){
     if(event.pointerType!=='mouse'||event.button!==0)return;
     const rail=event.currentTarget;
@@ -36,18 +69,13 @@ export default function ToolLibrary({reduced}) {
     rail.setPointerCapture(event.pointerId);
     rail.style.scrollSnapType='none';
   }
-  function slide(direction){
-    const rail=grid.current;
-    rail.scrollBy({left:direction*rail.clientWidth*.8,behavior:reduced?'instant':'smooth'});
-  }
   return <section id="ferramentas" className={s.section} aria-labelledby="tools-title">
     <h2 id="tools-title">{t('Minhas ferramentas')}</h2>
     <div className={s.filters}>
       {['Todas',...Object.keys(groups)].map(name=><button key={name} type="button" aria-pressed={filter===name} onClick={()=>setFilter(name)}>{t(name)}</button>)}
     </div>
     <div className={s.carousel}>
-      <button type="button" aria-label={t('Ferramentas anteriores')} onClick={()=>slide(-1)}>←</button>
-      <div key={filter} ref={grid} className={s.grid} tabIndex={0}
+      <div key={filter} ref={grid} className={s.grid} data-count={tools.length} tabIndex={0}
         onPointerDown={startDrag}
         onPointerMove={event=>{
           if(drag.current)event.currentTarget.scrollLeft=drag.current.left+drag.current.x-event.clientX;
@@ -56,12 +84,11 @@ export default function ToolLibrary({reduced}) {
           drag.current=null;
           event.currentTarget.style.removeProperty('scroll-snap-type');
         }} aria-labelledby="tools-title">
-      {tools.map(tool=><div key={tool.title} className={s.item}>
+      {(reduced?tools:tools.concat(tools)).map((tool,index)=><div key={index} className={s.item} aria-hidden={index>=tools.length||undefined}>
         <div data-key="" aria-hidden="true">{tool.path?<svg viewBox="0 0 24 24"><path d={tool.path}/></svg>:tool.mark}</div>
         <span>{tool.title}</span>
       </div>)}
       </div>
-      <button type="button" aria-label={t('Próximas ferramentas')} onClick={()=>slide(1)}>→</button>
     </div>
   </section>;
 }

@@ -5,8 +5,6 @@ const certificateTitles=[
 ];
 export const extraMessages = {
   'Escolha um projeto para ver os detalhes.':'Select a project to see the details.',
-  'Ferramentas anteriores':'Previous tools',
-  'Próximas ferramentas':'Next tools',
   'Ferramentas':'Tools',
   'Minhas ferramentas':'My toolkit',
   'Todas':'All',
