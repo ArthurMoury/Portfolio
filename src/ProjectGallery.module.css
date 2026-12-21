@@ -103,3 +103,5 @@
 @media(max-height:490px) and (orientation:landscape) {
   .dialog { width:min(720px,92vw); max-height:86dvh; inset:0; margin:auto; border-radius:8px }
 }
+
+.hint{margin-top:16px;color:var(--muted-light);font-size:15px}

@@ -29,7 +29,3 @@
 .heading h2{min-height:0}
 .carouselTools{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 @media(max-width:899px){.carouselTools{margin-top:16px}.carouselTools a{margin:0}}
-
-
-.section[data-overlap=true]{margin-top:-26svh;z-index:2;background:linear-gradient(to bottom,transparent,var(--deepest) 26svh);padding-top:20svh;pointer-events:none}
-.section[data-overlap=true] :is(.heading,.row){pointer-events:auto}

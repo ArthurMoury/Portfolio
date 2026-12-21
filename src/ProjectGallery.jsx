@@ -133,7 +133,7 @@ export default function ProjectGallery({ reduced }) {
   return localize(<section id="projetos" ref={section} className={s.section} aria-labelledby="projects-title"
     data-project-open={selected >= 0 || undefined}>
     <div className={s.heading}>
-      <h2 id="projects-title"><span>Minha bagagem</span>{' '}<span>em projetos.</span></h2>
+      <div><h2 id="projects-title"><span>Minha bagagem</span>{' '}<span>em projetos.</span></h2><p className={s.hint}>Escolha um projeto para ver os detalhes.</p></div>
       <nav className={s.index} aria-label="Índice de projetos"><ol>
         {projects.map((project, i) => <li key={project.id}>
           <a ref={node => { links.current[i] = node; }} href={'#projeto-' + project.id} id={'projeto-' + project.id}

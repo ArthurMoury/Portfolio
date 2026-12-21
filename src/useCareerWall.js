@@ -55,6 +55,7 @@ export function useCareerWall(sectionRef, reduced) {
     }));
     let layout, placements, stops, travel, inset;
     let frame = 0, sizing = 0, disposed = false, near = true, drift = 0, lastDistance = null, lastTime = 0;
+    let approach=null;
     section.dataset.wall = 'true';
 
     function draw(now) {
@@ -66,13 +67,28 @@ export function useCareerWall(sectionRef, reduced) {
       const distance = clamp(inset - top, 0, travel);
       const entry = smooth((innerHeight - top) / Math.max(1, innerHeight - inset));
       gallery.style.setProperty('--wall-entry', entry.toFixed(3));
-      const { index, zoom, pan } = wallFrame(distance, stops);
+      const { index, zoom: requestedZoom, pan } = wallFrame(distance, stops);
       const exit = smooth((distance - stops.at(-1).depart) / (stops.at(-1).end - stops.at(-1).depart));
       scene.style.setProperty('--wall-exit', exit.toFixed(3));
       const chapter = chapters[index];
       const dest = placements[index];
-      if (lastDistance !== null) drift += Math.abs(distance - lastDistance) / (layout.height * 2.8);
-      if (near && lastTime) drift += Math.min(50, now - lastTime) * .00010;
+      // Bring the source tile into the visible band before lifting it off the wall.
+      let zoom=requestedZoom;
+      if(index>=0 && requestedZoom>0){
+        if(approach?.index!==index){
+          const source=cells.find(cell=>cell.featured && cell.index===index);
+          const row=(source.row+drift+source.col*.16)%7;
+          const advance=row>=2.4 && row<=3.5 ? 0 : (3-row+7)%7;
+          approach={index,start:now,from:drift,advance,duration:Math.min(650,advance*155)};
+        }
+        const elapsed=now-approach.start;
+        drift=approach.from+approach.advance*smooth(elapsed/Math.max(1,approach.duration));
+        zoom=requestedZoom*smooth((elapsed-approach.duration-75)/280);
+      }else{
+        approach=null;
+        if(lastDistance!==null)drift+=Math.abs(distance-lastDistance)/(layout.height*2.8);
+      }
+      if(near && lastTime && !approach)drift+=Math.min(50,now-lastTime)*.00010;
       lastDistance = distance;
       lastTime = now;
       const pose = {

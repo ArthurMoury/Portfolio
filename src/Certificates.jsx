@@ -71,12 +71,8 @@ const experienceTitles=/Claude|Agent Skills|AWS|incubação|expositor|oficina|RE
 const experiences=certificates.filter(c=>experienceTitles.test(c.title));
 const development=certificates.filter(c=>!experienceTitles.test(c.title));
 export default function Certificates({ reduced, onOpen, modalOpen }) {
-  const heading = useRef(null);
-  const { scrollYProgress } = useScroll({ target: heading, offset: ['start end','start center'] });
-  const y = useTransform(scrollYProgress,[0,1],[54,0]);
-  const opacity = useTransform(scrollYProgress,[0,.75],[.1,1]);
-  return localize(<LazyMotion features={domAnimation}><section id="certificados" data-overlap={!reduced} className={s.section} aria-labelledby="certificates-title" data-context="faculdade">
-    <m.div ref={heading} className={s.heading} style={reduced ? undefined : { y, opacity }}><h2 id="certificates-title">{t('Certificados')}</h2><div className={s.carouselTools}><a className={s.driveLink} href="https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk" target="_blank" rel="noreferrer noopener">Ver pasta no Drive</a></div></m.div>
+  return localize(<LazyMotion features={domAnimation}><section id="certificados" className={s.section} aria-labelledby="certificates-title" data-context="faculdade">
+    <div className={s.heading}><h2 id="certificates-title">{t('Certificados')}</h2><div className={s.carouselTools}><a className={s.driveLink} href="https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk" target="_blank" rel="noreferrer noopener">Ver pasta no Drive</a></div></div>
     <CertificateRow items={experiences} label="IA, nuvem e experiências" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen}/>
     <CertificateRow items={development} reverse label="Programação e dados" reduced={reduced} onOpen={onOpen} modalOpen={modalOpen}/>
   </section></LazyMotion>);
