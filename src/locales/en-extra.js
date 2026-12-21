@@ -8,6 +8,8 @@ export const extraMessages = {
   'Minhas ferramentas':'My toolkit',
   'Todas':'All',
   'IA':'AI',
+  'Ciência de dados':'Data science',
+  'Automação de testes':'Test automation',
   'Dados e infraestrutura':'Data and infrastructure',
   'Ligar monitor':'Turn monitor on',
   'Desligar monitor':'Turn monitor off',

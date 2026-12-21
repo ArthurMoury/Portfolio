@@ -11,3 +11,10 @@
 .grid[data-rendered] [data-key]{opacity:0}
 @media(max-width:900px){.grid{grid-template-columns:repeat(5,1fr)}}
 @media(max-width:620px){.grid{grid-template-columns:repeat(3,1fr);gap:22px 8px}.filters{gap:0 17px;margin:20px 0}.filters button,.item{font-size:13px}}
+
+.item span{color:var(--muted-light);transition:color .2s}
+.item:hover span{color:var(--light)}
+@media(prefers-reduced-motion:no-preference){
+  .grid:not([data-rendered]) [data-key]{transition:transform .25s}
+  .grid:not([data-rendered]) .item:hover [data-key]{transform:translateY(-5px) scale(1.06)}
+}

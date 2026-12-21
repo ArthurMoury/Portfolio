@@ -33,12 +33,12 @@ export function mountKeys(grid,tools,reduced){
   const face=new THREE.PlaneGeometry(.42,.42);
   const finish=new THREE.MeshStandardMaterial({color:0x454950,roughness:.38,metalness:.52});
   const keys=Array.from(grid.querySelectorAll('[data-key]'),(element,index)=>{
-    const key=new THREE.Mesh(shell,finish);
+    const key=new THREE.Mesh(shell,finish.clone());
     const logo=new THREE.Mesh(face,makeLegend(tools[index]));
     logo.position.z=.122;
     key.add(logo);
     scene.add(key);
-    return {key,logo,element,amount:0,active:false};
+    return {key,logo,element,amount:0,active:false,tilt:new THREE.Vector2(),targetTilt:new THREE.Vector2()};
   });
   const canvas=renderer.domElement;
   canvas.setAttribute('aria-hidden','true');
@@ -52,9 +52,13 @@ export function mountKeys(grid,tools,reduced){
       item.amount+=(target-item.amount)*(reduced?1:.18);
       if(Math.abs(target-item.amount)<.003)item.amount=target;
       else moving=true;
-      item.key.rotation.set(.39*(1-item.amount),-.14*(1-item.amount),0);
-      item.key.position.y=item.y+item.size*.05*item.amount;
-      item.key.scale.setScalar(item.size*(1+.08*item.amount));
+      item.tilt.lerp(item.targetTilt,.16);
+      if(item.tilt.distanceToSquared(item.targetTilt)>.00001)moving=true;
+      const lift=reduced?0:item.amount;
+      item.key.rotation.set(.39*(1-lift)+item.tilt.y,item.tilt.x-.14*(1-lift),0);
+      item.key.position.y=item.y+item.size*.07*lift;
+      item.key.scale.setScalar(item.size*(1+.12*lift));
+      item.key.material.emissive.setScalar(.13*item.amount);
     }
     renderer.render(scene,camera);
     if(moving)frame=requestAnimationFrame(draw);
@@ -76,11 +80,28 @@ export function mountKeys(grid,tools,reduced){
   }
   const events=new AbortController();
   for(const item of keys){
-    const activate=active=>{item.active=active;queue();};
+    const surface=item.element.parentElement;
     const options={signal:events.signal};
-    item.element.addEventListener('pointerenter',()=>activate(true),options);
-    item.element.addEventListener('pointerleave',()=>activate(false),options);
-    item.element.addEventListener('pointercancel',()=>activate(false),options);
+    const follow=event=>{
+      item.active=true;
+      if(!reduced){
+        const rect=surface.getBoundingClientRect();
+        item.targetTilt.set(
+          ((event.clientX-rect.left)/rect.width-.5)*.68,
+          ((event.clientY-rect.top)/rect.height-.5)*.55
+        );
+      }
+      queue();
+    };
+    const reset=()=>{
+      item.active=false;
+      item.targetTilt.set(0,0);
+      queue();
+    };
+    surface.addEventListener('pointerenter',follow,options);
+    surface.addEventListener('pointermove',follow,options);
+    surface.addEventListener('pointerleave',reset,options);
+    surface.addEventListener('pointercancel',reset,options);
   }
   const observer=new ResizeObserver(resize);
   observer.observe(grid);
@@ -92,7 +113,11 @@ export function mountKeys(grid,tools,reduced){
     cancelAnimationFrame(frame);
     delete grid.dataset.rendered;
     canvas.remove();
-    for(const {logo} of keys){logo.material.map.dispose();logo.material.dispose();}
+    for(const {key,logo} of keys){
+      key.material.dispose();
+      logo.material.map.dispose();
+      logo.material.dispose();
+    }
     face.dispose();
     shell.dispose();
     finish.dispose();
