@@ -65,7 +65,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
   const panel=new THREE.Mesh(panelGeometry,glass);
   panel.position.set(0,glassY,glassZ);
   monitor.add(panel);
-  // Paint once at display resolution. Only the plane changes during the power cycle.
+  // Keep the lettering at display resolution, independent of the animated portrait.
   const face = document.createElement('canvas');
   face.width=phone?720:1440; face.height=phone?1520:810;
   const ink=face.getContext('2d');
@@ -76,11 +76,37 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
   signal.position.copy(panel.position);
   signal.position.z+=.002;
   monitor.add(signal);
-  let compactFace;
+  let compactFace, portrait, timer, frame=0;
+  const portraitWidth=828;
+  const blend=ink.createLinearGradient(portraitWidth-66,0,portraitWidth,0);
+  blend.addColorStop(0,'rgba(16,18,20,0)');
+  blend.addColorStop(1,'#101214');
+  function paintPortrait(){
+    // Five columns of six rows, sampled inside each frame to avoid bleeding.
+    const x=frame%5*552, y=Math.floor(frame/5)*540;
+    ink.drawImage(portrait,x+1,y+1,550,538,0,0,portraitWidth,face.height);
+    ink.fillStyle=blend;
+    ink.fillRect(portraitWidth-66,0,66,face.height);
+    faceMap.needsUpdate=true;
+  }
   function paintDisplay() {
     compactFace=host.clientWidth<700;
     ink.fillStyle='#101214';
     ink.fillRect(0,0,face.width,face.height);
+    if(portrait){
+      paintPortrait();
+      ink.textAlign='left';
+      ink.fillStyle='#efefed';
+      ink.font='600 124px Sora';
+      ink.letterSpacing='-6px';
+      ink.fillText('Arthur',847,351);
+      ink.fillText('Moury',847,480);
+      ink.letterSpacing='0px';
+      ink.font='450 38px Hanken';
+      ink.fillStyle='#d4d6d9';
+      ink.fillText('AI Developer',847,562);
+      return;
+    }
     ink.textAlign='center';
     ink.fillStyle='#efefed';ink.font='450 145px Sora';ink.textBaseline='alphabetic';
     ink.letterSpacing='-7px';
@@ -144,17 +170,11 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
   const focal = 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   let width, height, startY, distance, finish;
   let disposed = false;
-  // The original three-second clip is packed into five columns and six rows.
-  let clip, timer, frame=0;
   if(!phone){
-    new THREE.TextureLoader().load('/images/monitor-frames.jpg',texture=>{
-      if(disposed){texture.dispose();return;}
-      clip=texture;
-      clip.colorSpace=THREE.SRGBColorSpace;
-      clip.repeat.set(1/5,1/6);
-      clip.offset.set(0,5/6);
-      signalMaterial.map=clip;
-      signalMaterial.needsUpdate=true;
+    new THREE.ImageLoader().load('/images/monitor-portrait.webp',image=>{
+      if(disposed)return;
+      portrait=image;
+      paintDisplay();
       draw();
     });
   }
@@ -162,7 +182,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
     timer=undefined;
     if(disposed || document.hidden || !signal.visible)return;
     frame=(frame+1)%30;
-    clip.offset.set((frame%5)/5,(5-Math.floor(frame/5))/6);
+    paintPortrait();
     draw();
   }
   function draw() {
@@ -178,7 +198,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
     signal.visible=progress<.62 && wake>0;
     glass.color.setHex(playback.powered?0xffffff:0x111111);
     signal.visible=signal.visible && playback.powered;
-    if(clip && signal.visible && !reduced && timer===undefined){
+    if(portrait && signal.visible && !reduced && timer===undefined){
       timer=setTimeout(advanceFrame,100);
     }
     if(led)led.visible=playback.powered;
@@ -293,13 +313,12 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
   renderer.domElement.addEventListener('webglcontextlost',showFallback);
   renderer.domElement.addEventListener('webglcontextrestored',draw);
   fit();
-  Promise.all([document.fonts.load('450 145px Sora'),document.fonts.load('450 34px Hanken')]).then(()=>{
+  Promise.all([document.fonts.load('600 124px Sora'),document.fonts.load('450 38px Hanken')]).then(()=>{
     if(!disposed){paintDisplay();draw();}
   });
   return {phone,draw,pressKey, setSubtitle(value){subtitle=value;paintDisplay();draw();}, dispose() {
     disposed=true;
     clearTimeout(timer);
-    clip?.dispose();
     releaseKey?.();
     resize.disconnect();
     document.removeEventListener('visibilitychange',draw);
