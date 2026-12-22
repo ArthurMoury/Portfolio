@@ -76,15 +76,16 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
   signal.position.copy(panel.position);
   signal.position.z+=.002;
   monitor.add(signal);
-  let compactFace, portrait, timer, frame=0;
+  const portrait=phone?null:document.createElement('video');
+  let compactFace, frameCallback;
+  ink.imageSmoothingQuality='high';
   const portraitWidth=828;
   const blend=ink.createLinearGradient(portraitWidth-66,0,portraitWidth,0);
   blend.addColorStop(0,'rgba(16,18,20,0)');
   blend.addColorStop(1,'#101214');
   function paintPortrait(){
-    // Five columns of six rows, sampled inside each frame to avoid bleeding.
-    const x=frame%5*552, y=Math.floor(frame/5)*540;
-    ink.drawImage(portrait,x+1,y+1,550,538,0,0,portraitWidth,face.height);
+    if(!portrait || portrait.readyState<2)return;
+    ink.drawImage(portrait,0,0,portraitWidth,face.height);
     ink.fillStyle=blend;
     ink.fillRect(portraitWidth-66,0,66,face.height);
     faceMap.needsUpdate=true;
@@ -93,26 +94,26 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
     compactFace=host.clientWidth<700;
     ink.fillStyle='#101214';
     ink.fillRect(0,0,face.width,face.height);
-    if(portrait){
-      paintPortrait();
-      ink.textAlign='left';
-      ink.fillStyle='#efefed';
-      ink.font='600 124px Sora';
-      ink.letterSpacing='-6px';
-      ink.fillText('Arthur',847,351);
-      ink.fillText('Moury',847,480);
-      ink.letterSpacing='0px';
-      ink.font='450 38px Hanken';
-      ink.fillStyle='#d4d6d9';
-      ink.fillText('AI Developer',847,562);
-      return;
-    }
-    ink.textAlign='center';
-    ink.fillStyle='#efefed';ink.font='450 145px Sora';ink.textBaseline='alphabetic';
-    ink.letterSpacing='-7px';
-    ink.fillText('Arthur',face.width/2,phone?545:346);ink.fillText('Moury.',face.width/2,phone?700:494);
-    ink.letterSpacing='0px';ink.fillStyle='#bbc0c5';ink.font=phone?'450 38px Hanken':compactFace?'450 58px Hanken':'450 34px Hanken';
-    ink.fillText(subtitle,face.width/2,phone?806:592);
+    paintPortrait();
+    const x=phone?face.width/2:853;
+    const y=phone?550:324;
+    ink.textAlign=phone?'center':'left';
+    ink.fillStyle='#efefed';
+    ink.letterSpacing='-8px';
+    ink.font='550 139px Sora';
+    ink.fillText('Arthur',x,y);
+    ink.save();
+    ink.translate(x,y+143);
+    ink.transform(1,0,-.19,1,0,0);
+    ink.font='700 164px Hanken';
+    ink.fillText('Moury',0,0);
+    ink.restore();
+    ink.letterSpacing='-1px';
+    ink.font='450 38px Hanken';
+    ink.fillStyle='#cecfd3';
+    const [first,second]=subtitle.split('\n');
+    ink.fillText(first,x,y+239);
+    ink.fillText(second,x,y+286);
     faceMap.needsUpdate=true;
   }
   let led, mouse, keys;
@@ -170,23 +171,41 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
   const focal = 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   let width, height, startY, distance, finish;
   let disposed = false;
-  if(!phone){
-    new THREE.ImageLoader().load('/images/monitor-portrait.webp',image=>{
-      if(disposed)return;
-      portrait=image;
-      paintDisplay();
-      draw();
-    });
-  }
-  function advanceFrame(){
-    timer=undefined;
-    if(disposed || document.hidden || !signal.visible)return;
-    frame=(frame+1)%30;
+  function updatePortrait(){
+    if(disposed)return;
     paintPortrait();
     draw();
   }
+  if(portrait){
+    portrait.muted=true;
+    portrait.loop=true;
+    portrait.playsInline=true;
+    portrait.preload='auto';
+    portrait.onloadeddata=updatePortrait;
+    portrait.src='/images/monitor-portrait-hd.mp4';
+  }
+  function syncPlayback(){
+    if(!portrait)return;
+    if(document.hidden || !signal.visible || reduced){
+      portrait.pause();
+      if(frameCallback!==undefined){
+        if(portrait.cancelVideoFrameCallback)portrait.cancelVideoFrameCallback(frameCallback);
+        else clearTimeout(frameCallback);
+        frameCallback=undefined;
+      }
+      return;
+    }
+    if(frameCallback!==undefined)return;
+    if(portrait.paused)portrait.play().catch(()=>{});
+    const next=()=>{
+      frameCallback=undefined;
+      updatePortrait();
+    };
+    frameCallback=portrait.requestVideoFrameCallback?.(next) ?? setTimeout(next,100);
+  }
   function draw() {
-    if (disposed || !width || document.hidden || renderer.getContext().isContextLost()) return;
+    if(disposed || !width || renderer.getContext().isContextLost())return;
+    if(document.hidden){syncPlayback();return;}
     const progress=playback.scroll;
     const off=THREE.MathUtils.smootherstep(progress,.14,.62);
     const entry=playback.entry;
@@ -198,9 +217,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
     signal.visible=progress<.62 && wake>0;
     glass.color.setHex(playback.powered?0xffffff:0x111111);
     signal.visible=signal.visible && playback.powered;
-    if(portrait && signal.visible && !reduced && timer===undefined){
-      timer=setTimeout(advanceFrame,100);
-    }
+    syncPlayback();
     if(led)led.visible=playback.powered;
     if(mouse){
       mouse.position.set(2.05+playback.mouseX,-2.17,.18+playback.mouseZ);
@@ -318,7 +335,13 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone, red
   });
   return {phone,draw,pressKey, setSubtitle(value){subtitle=value;paintDisplay();draw();}, dispose() {
     disposed=true;
-    clearTimeout(timer);
+    signal.visible=false;
+    syncPlayback();
+    if(portrait){
+      portrait.onloadeddata=null;
+      portrait.removeAttribute('src');
+      portrait.load();
+    }
     releaseKey?.();
     resize.disconnect();
     document.removeEventListener('visibilitychange',draw);
