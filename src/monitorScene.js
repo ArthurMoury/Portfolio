@@ -71,7 +71,7 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   const ink=face.getContext('2d');
   const faceMap=new THREE.CanvasTexture(face);
   faceMap.colorSpace=THREE.SRGBColorSpace;
-  const signalMaterial=new THREE.MeshBasicMaterial({map:faceMap,transparent:true,depthWrite:false});
+  const signalMaterial=new THREE.MeshBasicMaterial({map:faceMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   const signal=new THREE.Mesh(panelGeometry.clone(),signalMaterial);
   signal.position.copy(panel.position);
   signal.position.z+=.002;
@@ -79,30 +79,14 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   let compactFace;
   function paintDisplay() {
     compactFace=host.clientWidth<700;
-    const rows=compactFace?40:76;
     ink.fillStyle='#101214';
     ink.fillRect(0,0,face.width,face.height);
-    const fade=ink.createLinearGradient(555,100,1440,660);
-    fade.addColorStop(0,'#202328');fade.addColorStop(.52,'#aeb3b9');fade.addColorStop(1,'#34363d');
-    ink.strokeStyle=fade;
-    ink.lineWidth=compactFace?3:1.8;
-    for(let row=0;row<rows;row++) {
-      ink.beginPath();
-      const v=row/(rows-1);
-      for(let col=0;col<=145;col++){
-        const u=col/145;
-        const x=(phone?80:550)+u*1050+55*Math.sin(v*4);
-        const envelope=Math.sin(u*Math.PI);
-        const y=(phone?960:365)+v*342+120*Math.cos(u*5.6+v*3.4)*envelope-225*envelope*envelope*Math.sin(6*u-3.8*v);
-        if(col===0)ink.moveTo(x,y);else ink.lineTo(x,y);
-      }
-      ink.stroke();
-    }
+    ink.textAlign='center';
     ink.fillStyle='#efefed';ink.font='450 145px Sora';ink.textBaseline='alphabetic';
     ink.letterSpacing='-7px';
-    ink.fillText('Arthur',phone?52:90,phone?545:346);ink.fillText('Moury.',phone?52:90,phone?700:494);
+    ink.fillText('Arthur',face.width/2,phone?545:346);ink.fillText('Moury.',face.width/2,phone?700:494);
     ink.letterSpacing='0px';ink.fillStyle='#bbc0c5';ink.font=phone?'450 38px Hanken':compactFace?'450 58px Hanken':'450 34px Hanken';
-    ink.fillText(subtitle,phone?55:99,phone?806:592);
+    ink.fillText(subtitle,face.width/2,phone?806:592);
     faceMap.needsUpdate=true;
   }
   let led, mouse, keys;

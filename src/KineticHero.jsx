@@ -14,7 +14,7 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
   const playback=useRef({entry:0,turn:0,scroll:0,powered:true,yaw:0,pitch:0,mouseX:0,mouseZ:0,mousePressed:false});
   const render=useRef(null);
   const [powered,setPowered]=useState(true);
-  const subtitle=t('IA e Desenvolvimento');
+  const subtitle='AI Development';
   const label=useRef(subtitle);
   const locked=!powered && (phase==='turn'||phase==='browse');
 

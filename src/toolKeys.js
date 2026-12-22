@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toolDetails } from './data/toolDetails';
 
 
 function makeLegend(tool) {
@@ -50,6 +51,9 @@ export function mountKeys(grid,tools,reduced,shapes){
     const key=new THREE.Group();
     const crystal=new THREE.Mesh(geometries[shape],finish.clone());
     const outline=new THREE.LineSegments(edges[shape],wire.clone());
+    const [accent]=toolDetails[tools[id].title];
+    crystal.material.color.set(accent);
+    outline.material.color.set(accent).lerp(new THREE.Color(0xffffff),.32);
     crystal.add(outline);
     const logo=new THREE.Mesh(face,makeLegend(tools[id]));
     logo.material.depthTest=false;

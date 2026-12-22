@@ -196,3 +196,6 @@ html:has([data-intro-locked=true]){overflow:hidden;scroll-behavior:auto}
 .aboutCopy p{--item-progress:var(--reveal-text,1)}
 .aboutCopy .aboutLinks{--item-progress:var(--reveal-links,1)}
 .aboutCopy :is(h2,p,.aboutLinks){opacity:var(--item-progress);translate:0 calc((1 - var(--item-progress))*18px)}
+
+.navigation{transition:transform .35s var(--ease),background-color .32s ease}
+.navigation[data-clear=true]{background:transparent}
