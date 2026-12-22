@@ -9,7 +9,7 @@ import s from './KineticHero.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function KineticHero({reduced,phase,onChoose,onFinish}) {
+export default function KineticHero({reduced,phase,onChoose,onFinish,onNavStage}) {
   const root=useRef(null), art=useRef(null), stage=useRef(null), scene=useRef(null);
   const playback=useRef({entry:0,turn:0,scroll:0,powered:true,yaw:0,pitch:0,mouseX:0,mouseZ:0,mousePressed:false});
   const render=useRef(null);
@@ -50,7 +50,7 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
     let buildScene;
     function mountDevice() {
       scene.current?.dispose();
-      scene.current=buildScene(art.current,stage.current,about,state,label.current,handset.matches);
+      scene.current=buildScene(art.current,stage.current,about,state,label.current,handset.matches,reduced);
     }
     import('./monitorScene').then(({mountMonitor})=>{
       if(disposed)return;
@@ -80,7 +80,11 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
   },[phase,reduced,onFinish]);
   useLayoutEffect(()=>{
     if(reduced||phase!=='browse')return;
-    const changed=self=>{playback.current.scroll=self.progress;render.current();};
+    const changed=self=>{
+      playback.current.scroll=self.progress;
+      onNavStage(self.progress<.04?'intro':self.progress<.97?'zoom':'profile');
+      render.current();
+    };
     const flight=ScrollTrigger.create({
       id:'opening-flight',trigger:root.current.parentElement,start:'top top',
       end:()=>'+='+Math.round(innerHeight*(innerWidth<900?1.12:1.4)),
@@ -88,7 +92,7 @@ export default function KineticHero({reduced,phase,onChoose,onFinish}) {
     });
     changed(flight);
     return ()=>{flight.kill();playback.current.scroll=0;};
-  },[phase,reduced]);
+  },[phase,reduced,onNavStage]);
 
   const drag=useRef(null);
   useLayoutEffect(()=>{

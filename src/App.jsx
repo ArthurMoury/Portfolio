@@ -25,7 +25,7 @@ function LinkButton({ href, children, secondary = false, ...props }) {
   return localize(<a href={href} className={`${s.button} ${secondary ? s.buttonSecondary : ''}`} {...props}>{children}<ArrowUpRight size={18} aria-hidden="true" /></a>);
 }
 
-function Navigation({ activeSection, visible }) {
+function Navigation({ activeSection, visible, clear }) {
   const [open,setOpen] = useState(false);
   const menu = useRef(null);
   const close=()=>setOpen(false);
@@ -46,7 +46,7 @@ function Navigation({ activeSection, visible }) {
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
     }
   };
-  return localize(<header data-clear={!open && ['inicio','sobre'].includes(activeSection)} inert={!visible} className={`${s.navigation} ${visible?s.navigationVisible:''}`} onKeyDown={keys}>
+  return localize(<header data-clear={!open && clear} inert={!visible} className={`${s.navigation} ${visible?s.navigationVisible:''}`} onKeyDown={keys}>
     <div className={`${s.container} ${s.navInner}`}>
       <a className={s.navHome} href="#inicio" aria-label="Voltar ao início"><img draggable={false} src="/images/arthur-profile.webp" alt="" width="32" height="32"/><span>Arthur Moury</span></a>
       <nav id="site-menu" className={`${s.navLinks} ${open?s.navOpen:''}`} aria-label="Navegação principal">{[['sobre','Quem sou'],['projetos','Projetos'],['trajetoria','Trajetória'],['ferramentas','Ferramentas'],['certificados','Certificados']].map(([id,label])=>localize(<a key={id} href={`#${id}`} onClick={close} aria-current={activeSection===id?'location':undefined}>{label}</a>))}</nav>
@@ -159,6 +159,7 @@ export default function App() {
   const language=useLanguage();
   const [phase,setPhase]=useState('boot');
   const ready=phase==='browse';
+  const [navStage,setNavStage]=useState('intro');
   useEffect(()=>{
     if(phase!=='boot')return;
     if(reduced){setPhase('choose');return;}
@@ -181,10 +182,11 @@ export default function App() {
       style={{ position:'fixed', inset:0, zIndex:30, pointerEvents:'none', mixBlendMode:'screen' }}
       color="#d4d8dc" secondaryColor="#88929b" intensity={.8} trailWidth={2.4}
       linger={.65} glow={.72} quality="low" maxDevicePixelRatio={1} clickBurst={false}/></Suspense>}
-    <Navigation activeSection={activeSection} visible={ready}/>
+    <Navigation activeSection={activeSection} visible={ready && (reduced || navStage!=='zoom')}
+      clear={reduced ? activeSection==='inicio' : navStage==='intro'}/>
     <main>
       <div className={s.opening} data-opening>
-        <KineticHero reduced={reduced} phase={phase} onChoose={choose} onFinish={finish}/>
+        <KineticHero onNavStage={setNavStage} reduced={reduced} phase={phase} onChoose={choose} onFinish={finish}/>
         <About showLanyard={ready&&!reduced}/>
       </div>
       {ready&&<Fragment key={language}>

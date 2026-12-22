@@ -116,7 +116,7 @@
 .opening{position:relative;min-height:100svh;background:#0b0d10}
 .opening>:global(#inicio){position:absolute;inset:0 0 auto;height:100svh;min-height:0;z-index:2}
 .opening>:global(#sobre){min-height:100svh;display:flex;align-items:center}
-.navigation:not(.navigationVisible){visibility:hidden;opacity:0;pointer-events:none}
+.navigation:not(.navigationVisible){visibility:hidden;opacity:0;pointer-events:none;transition-delay:0s,0s,0s,.28s}
 
 [data-reduced-motion=true] .opening>:global(#inicio){position:relative}
 
@@ -197,5 +197,5 @@ html:has([data-intro-locked=true]){overflow:hidden;scroll-behavior:auto}
 .aboutCopy .aboutLinks{--item-progress:var(--reveal-links,1)}
 .aboutCopy :is(h2,p,.aboutLinks){opacity:var(--item-progress);translate:0 calc((1 - var(--item-progress))*18px)}
 
-.navigation{transition:transform .35s var(--ease),background-color .32s ease}
+.navigation{transition:transform .35s var(--ease),background-color .32s ease,opacity .25s ease,visibility 0s}
 .navigation[data-clear=true]{background:transparent}

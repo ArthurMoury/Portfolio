@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // The glass corners also define the aperture for the HTML profile behind the display.
-export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
+export function mountMonitor(host, anchor, about, playback, subtitle, phone, reduced) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.5 : 2));
   renderer.setClearColor(0x0b0d10, 0);
@@ -144,6 +144,27 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   const focal = 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   let width, height, startY, distance, finish;
   let disposed = false;
+  // The original three-second clip is packed into five columns and six rows.
+  let clip, timer, frame=0;
+  if(!phone){
+    new THREE.TextureLoader().load('/images/monitor-frames.jpg',texture=>{
+      if(disposed){texture.dispose();return;}
+      clip=texture;
+      clip.colorSpace=THREE.SRGBColorSpace;
+      clip.repeat.set(1/5,1/6);
+      clip.offset.set(0,5/6);
+      signalMaterial.map=clip;
+      signalMaterial.needsUpdate=true;
+      draw();
+    });
+  }
+  function advanceFrame(){
+    timer=undefined;
+    if(disposed || document.hidden || !signal.visible)return;
+    frame=(frame+1)%30;
+    clip.offset.set((frame%5)/5,(5-Math.floor(frame/5))/6);
+    draw();
+  }
   function draw() {
     if (disposed || !width || document.hidden || renderer.getContext().isContextLost()) return;
     const progress=playback.scroll;
@@ -157,6 +178,9 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
     signal.visible=progress<.62 && wake>0;
     glass.color.setHex(playback.powered?0xffffff:0x111111);
     signal.visible=signal.visible && playback.powered;
+    if(clip && signal.visible && !reduced && timer===undefined){
+      timer=setTimeout(advanceFrame,100);
+    }
     if(led)led.visible=playback.powered;
     if(mouse){
       mouse.position.set(2.05+playback.mouseX,-2.17,.18+playback.mouseZ);
@@ -274,6 +298,8 @@ export function mountMonitor(host, anchor, about, playback, subtitle, phone) {
   });
   return {phone,draw,pressKey, setSubtitle(value){subtitle=value;paintDisplay();draw();}, dispose() {
     disposed=true;
+    clearTimeout(timer);
+    clip?.dispose();
     releaseKey?.();
     resize.disconnect();
     document.removeEventListener('visibilitychange',draw);
