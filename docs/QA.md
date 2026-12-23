@@ -12,3 +12,9 @@ Chrome sem interface, com renderização por software.
 - `npm run check` e `npm run build` aprovados.
 
 Não verificado: aparelhos físicos, Safari, Firefox e a taxa de quadros em placa de vídeo real.
+
+## Celular, revisão da tarde
+
+- Parede: 3 colunas de 8 imagens no formato em pé, no lugar de uma coluna e pouco. Imagem destacada entre a navegação e o texto.
+- Ferramentas: duas faixas em movimento. Categoria filtrada mostra todas as peças de uma vez.
+- Conferido em 360x640, 390x844, 430x932 e 768x1024, com desktop em 1440x900 sem mudança de layout.

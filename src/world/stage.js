@@ -177,7 +177,7 @@ export class Stage {
     const veil = (id, x) => { const el = this.veils[id] ||= document.querySelector(`#${id} .pin`), o = 1 - smooth(.04, .34, x); if (el.__o !== o) { el.__o = o; el.style.setProperty('--shown', o.toFixed(3)); } };
     veil('projetos', this.f.wall[0]); veil('ferramentas', this.f.certs[0]);
     const w = this.gallery.weights, live = this.f.wall[0] > .5 && this.f.tools[0] < .9;
-    this.articles.forEach((a, i) => { const o = live ? smooth(.45, 1, w[i]) * (1 - smooth(.05, .5, this.f.tools[0])) : 0, on = o > .01; if (a.__o === o) return; a.__o = o; a.style.opacity = o; a.style.visibility = on ? 'visible' : 'hidden'; a.style.transform = `translate3d(0,${((1 - o) * 26).toFixed(1)}px,0)`; a.style.pointerEvents = o > .6 ? 'auto' : 'none'; });
+    this.articles.forEach((a, i) => { const o = live ? smooth(this.portrait ? .7 : .45, 1, w[i]) * (1 - smooth(.05, .5, this.f.tools[0])) : 0, on = o > .01; if (a.__o === o) return; a.__o = o; a.style.opacity = o; a.style.visibility = on ? 'visible' : 'hidden'; a.style.transform = `translate3d(0,${((1 - o) * 26).toFixed(1)}px,0)`; a.style.pointerEvents = o > .6 ? 'auto' : 'none'; });
     if (this.wallTitle) { const o = smooth(.55, 1, this.f.wall[0]) * (1 - smooth(.035, .085, this.f.wall[1])); this.wallTitle.style.opacity = o; this.wallTitle.style.transform = `translate3d(0,${((1 - o) * -30).toFixed(1)}px,0)`; }
   }
   #state(day, zoom, inside) {

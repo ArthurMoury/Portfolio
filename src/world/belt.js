@@ -24,8 +24,8 @@ export class Belt extends THREE.Group {
     this.light = new THREE.DirectionalLight('#fff', 1.6); this.light.position.set(3, 5, 6); this.add(this.light, this.light.target); this.v = new THREE.Vector3(); this.e = new THREE.Euler();
   }
   layout(view) {
-    this.view = view; this.portrait = view.aspect < .85; this.D = this.portrait ? 10.5 : 11; const s = view.at(this.D); this.space = this.portrait ? 1.5 : 2.25; this.half = Math.max(s.w * .5 + 3.2, 6); this.big = this.portrait ? .74 : 1.02;
-    this.CD = 10; const c = view.at(this.CD); this.ch = this.portrait ? c.h * .205 : c.h * .275; this.cg = this.ch * (this.portrait ? 1.62 : 1.66); this.short = view.height < 520 && !this.portrait; if (this.short) { this.big = .8; this.ch = c.h * .235; } this.cg = this.ch * (this.portrait ? 1.62 : 1.66); this.cy = this.short ? [-c.h * .045, -c.h * .33] : this.portrait ? [c.h * .09, -c.h * .175] : [c.h * .075, -c.h * .265];
+    this.view = view; this.portrait = view.aspect < .85; this.D = this.portrait ? 10.5 : 11; const s = view.at(this.D); this.space = this.portrait ? 1.75 : 2.25; this.half = Math.max(s.w * .5 + 3.2, 6); this.big = this.portrait ? .84 : 1.02;
+    { const v = view.at(this.D - 1.2), from = 248 / view.height, to = 1 - 34 / view.height; this.zone = { top: v.h * (.5 - from), h: v.h * (to - from), w: v.w }; } this.CD = 10; const c = view.at(this.CD); this.ch = this.portrait ? c.h * .225 : c.h * .275; this.cg = this.ch * (this.portrait ? 1.62 : 1.66); this.short = view.height < 520 && !this.portrait; if (this.short) { this.big = .8; this.ch = c.h * .235; } this.cg = this.ch * (this.portrait ? 1.62 : 1.66); this.cy = this.short ? [-c.h * .045, -c.h * .33] : this.portrait ? [c.h * .085, -c.h * .2] : [c.h * .075, -c.h * .265];
   }
   /** Constrói uma peça por quadro, para não travar a rolagem. */
   work() { const t = this.queue.shift(); if (!t) return false; const m = build(t.tool, this.env, this.chrome); t.mesh = m; t.add(m); return true; }
@@ -35,10 +35,20 @@ export class Belt extends THREE.Group {
     this.tokens.forEach(t => { t.from.copy(t.at); t.fromScale = t.scaleNow; t.on = next.includes(t) ? 1 : 0; }); next.forEach((t, i) => { t.slot = i; }); this.list = next; this.change = 0; this.offset = 0; this.velocity = 0;
   }
   tokenPose(t) {
-    const n = this.list.length, length = n * this.space, loop = length > this.half * 1.7; let x = loop ? wrap(t.slot * this.space - this.offset + length / 2, length) - length / 2 : (t.slot - (n - 1) / 2) * this.space + Math.sin(this.time * .35) * .35 - (this.offset % 1e6) * 0;
-    if (!loop && length > this.view.at(this.D).w * .96) x = wrap(t.slot * this.space - this.offset + length / 2, Math.max(length, this.half * 2)) - Math.max(length, this.half * 2) / 2;
-    const edge = smooth(this.half, this.half - 1.6, Math.abs(x)); this.v.set(x, (this.short ? -1.1 : -.55) + Math.sin(x * .72 + 1) * (this.portrait ? .5 : this.short ? .25 : .62) + Math.sin(this.time * .8 + t.i) * .06, -this.D - x * x * .035 + 1.2); return edge * t.on * this.big;
+    // Em pé, as peças correm em duas faixas. Deitado, em uma.
+    const total = this.list.length;
+    if (this.portrait && total <= 8) { // categoria filtrada: todas as peças visíveis de uma vez
+      const cols = total > 2 ? 2 : 1, rows = Math.ceil(total / cols), h = Math.min(this.zone.h / rows, 2.1), r = Math.floor(t.slot / cols), alone = cols === 2 && total % 2 && t.slot === total - 1;
+      const x = cols === 1 || alone ? 0 : (t.slot % 2 - .5) * this.zone.w * .47, y = this.zone.top - this.zone.h / 2 + ((rows - 1) / 2 - r) * h + .16;
+      this.v.set(x + Math.sin(this.time * .5 + r) * .05, y + Math.sin(this.time * .8 + t.i) * .04, -this.D + 1.2); return t.on * Math.min(.84, (h - .36) / 1.6);
+    }
+    const lanes = this.portrait ? 2 : 1, lane = t.slot % lanes, slot = Math.floor(t.slot / lanes) + lane * .5, n = Math.ceil(this.list.length / lanes), length = n * this.space, loop = length > this.half * 1.7;
+    let x = loop ? wrap(slot * this.space - this.offset + length / 2, length) - length / 2 : (slot - (n - 1) / 2 - (lanes - 1) * .25) * this.space + Math.sin(this.time * .35) * .35;
+    if (!loop && length > this.view.at(this.D).w * .96) x = wrap(slot * this.space - this.offset + length / 2, Math.max(length, this.half * 2)) - Math.max(length, this.half * 2) / 2;
+    const edge = smooth(this.half, this.half - 1.6, Math.abs(x)); this.v.set(x, (lanes === 2 ? this.zone.top - this.zone.h * (lane + .5) / 2 + .16 : this.short ? -1.1 : -.55) + Math.sin(x * .72 + 1 + lane * 2) * (lanes === 2 ? .09 : this.portrait ? .4 : this.short ? .25 : .62) + Math.sin(this.time * .8 + t.i) * .06, -this.D - x * x * .035 + 1.2); return edge * t.on * (lanes === 2 ? Math.min(this.big, (this.zone.h / 2 - .4) / 1.6) : this.big);
   }
+  /** Traz a peça ao centro, usado pelo teclado. */
+  center(i) { const lanes = this.portrait ? 2 : 1, s = this.tokens[i].slot; this.offset = (Math.floor(s / lanes) + (s % lanes) * .5) * this.space; this.velocity = 0; }
   sheetPose(s, out) {
     const n = this.count[s.row], length = n * this.cg, x = wrap(s.slot * this.cg + this.rows[s.row] + length / 2, length) - length / 2; out.set(x, this.cy[s.row], -this.CD - x * x * .012); return smooth(length / 2, length / 2 - this.cg * .5, Math.abs(x));
   }
@@ -59,7 +69,7 @@ export class Belt extends THREE.Group {
       const sway = Math.sin(t.turn) * .42 * (1 - t.hoverT) + t.hoverT * wrapAngle(t.turn); t.rotation.set(.10 - pointer.y * .08, lerp(sway + at.x * .05, flip, smooth(0, .2, k)), 0);
       t.visible = !!t.mesh && s > .01 && k < .5 && a > .02; if (t.mesh) t.mesh.material[0].emissiveIntensity = .10 + t.hoverT * .35;
       t.updateMatrixWorld(); const box = (this.box ||= new THREE.Object3D()); box.position.copy(t.position); box.scale.copy(t.scale); box.matrixWorld.compose(box.position, box.quaternion, box.scale).premultiply(this.matrixWorld);
-      place(toolHits[i], box, 1.7, 1.8, camera, view, t.visible && s > this.big * .5 && a > .6 && m < .08);
+      place(toolHits[i], box, 1.7, 1.8, camera, view, t.visible && s > this.big * .22 && Math.abs(at.x) < this.half - 1 && a > .6 && m < .08);
     });
     this.sheets.forEach((s, i) => {
       const f = this.sheetPose(s, this.v); s.position.copy(this.v); const t = s.token, k = t ? t.k : smooth(.4, .9, m), c = certificates[i], active = this.sheetHover === i || this.sheetFocus === i; s.hoverT = damp(s.hoverT, active ? 1 : 0, 9, dt);

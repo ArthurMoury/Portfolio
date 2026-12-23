@@ -88,10 +88,10 @@ function Tools({ still, stage, onOpen }) {
   const shown = tools.filter(x => category === 'all' || x.category === category), belt = () => stage.current?.belt;
   const pick = c => { setCategory(c); belt()?.filter(c); };
   const open = i => e => onOpen({ kind: 'tool', index: i, from: still || e.currentTarget.dataset.hit ? e.currentTarget.getBoundingClientRect() : null, back: e.currentTarget });
-  const focus = i => { const b = belt(); if (!b) return; b.focus = i; if (i >= 0) { b.offset = b.tokens[i].slot * b.space; b.velocity = -.0; } };
+  const focus = i => { const b = belt(); if (!b) return; b.focus = i; if (i >= 0) { b.center(i); } };
   return <section id="ferramentas" className="tools" aria-labelledby="ferramentas-titulo"><div className="pin" data-drag="tools">
     <div className="tools-head"><h2 id="ferramentas-titulo"><span data-rise><span>{t('Minhas ferramentas')}</span></span></h2>
-      <div className="filters" role="group" aria-label={t('Filtrar ferramentas')}>{['all', ...toolCategories].map(c => <button key={c} type="button" aria-pressed={category === c} onClick={() => pick(c)}>{t(c === 'all' ? 'Todas' : c)}</button>)}</div></div>
+      <div className="filters" role="group" aria-label={t('Filtrar ferramentas')}>{['all', ...toolCategories].map(c => <button key={c} type="button" aria-pressed={category === c} onClick={e => { pick(c); const strip = e.currentTarget.parentElement; strip.scrollTo({ left: e.currentTarget.offsetLeft - (strip.clientWidth - e.currentTarget.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' }); }}>{t(c === 'all' ? 'Todas' : c)}</button>)}</div></div>
     {still ? <ul className="tool-grid">{shown.map(x => <li key={x.id}><button type="button" onClick={open(tools.indexOf(x))} style={{ '--c': x.color }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={x.path}/></svg>{x.name}</button></li>)}</ul> : <>
       {tools.map((x, i) => <button key={x.id} type="button" className="hit tool-hit" data-hit="tool" tabIndex={-1} aria-hidden="true" onPointerEnter={e => { if (e.pointerType === 'mouse' && belt()) belt().hover = i; }} onPointerLeave={() => { if (belt()) belt().hover = -1; }} onClick={open(i)}><span>{x.name}</span></button>)}
       <ul className="keyboard-list" aria-label={t('Lista de ferramentas')}>{shown.map(x => { const i = tools.indexOf(x); return <li key={x.id}><button type="button" aria-haspopup="dialog" onFocus={() => focus(i)} onBlur={() => focus(-1)} onClick={open(i)}>{x.name}</button></li>; })}</ul></>}
