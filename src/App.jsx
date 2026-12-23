@@ -1,145 +1,210 @@
-import { localize, t } from './i18n';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, GraduationCap, Check, X, Menu, Mail, Copy, MapPin, ScanLine, FileDown } from 'lucide-react';
-import { chapters, profile } from './data/portfolio';
-import { usePageMotion, useReducedMotion } from './motion';
-import s from './App.module.css';
-import KineticHero from './KineticHero';
-import Certificates from './Certificates';
-import PracticeLab from './PracticeLab';
-import FooterSignature from './FooterSignature';
-import SubjectSelect from './SubjectSelect';
-import TextReveal from './TextReveal';
-import ProjectGallery from './ProjectGallery';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Mail, Menu, X } from 'lucide-react';
+import { animate } from 'motion';
+import { chapters, interests, profile, projects } from './data/portfolio';
+import { certificates } from './data/certificates';
+import { toolCategories, tools } from './data/tools';
+import { chosen, setLanguage, t, useLanguage } from './i18n';
+import { asset } from './world/math';
 import Github from './GithubIcon';
-import CareerMorph from './CareerMorph';
+import SubjectSelect from './SubjectSelect';
 
 const external = { target: '_blank', rel: 'noreferrer noopener' };
+const cvLink = import.meta.env.VITE_CV_URL || asset(profile.cv);
+const go = (id, behavior = 'smooth') => document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' });
 
-function Linkedin({size=18}) { return localize(<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="2" y="2" width="20" height="20" rx="2"/><path fill="var(--deepest)" d="M6 10h3v9H6zm1.5-5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M11 10h3v1.3c.6-1 1.4-1.5 2.7-1.5 2.2 0 3.3 1.4 3.3 4V19h-3v-4.7c0-1.4-.5-2-1.5-2S14 13 14 14.3V19h-3z"/></svg>); }
+function Linkedin({ size = 18 }) { return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.450 20.450h-3.550v-5.570c0-1.330-.030-3.040-1.850-3.040-1.850 0-2.140 1.450-2.140 2.940v5.670H9.350V9h3.410v1.560h.050c.480-.900 1.640-1.850 3.370-1.850 3.600 0 4.270 2.370 4.270 5.460v6.280ZM5.340 7.430a2.060 2.060 0 1 1 0-4.130 2.060 2.060 0 0 1 0 4.130ZM7.120 20.450H3.560V9h3.560v11.450Z"/></svg>; }
 
-function LinkButton({ href, children, secondary = false, ...props }) {
-  return localize(<a href={href} className={`${s.button} ${secondary ? s.buttonSecondary : ''}`} {...props}>{children}<ArrowUpRight size={18} aria-hidden="true" /></a>);
+function Languages({ onPick }) {
+  const current = useLanguage();
+  return <div className="languages" role="group" aria-label={t('Idioma')} data-current={current}>{[['pt', 'PT', 'Português'], ['en', 'EN', 'English']].map(([code, short, name]) => <button key={code} type="button" lang={code} aria-label={name} aria-pressed={current === code} onClick={() => { setLanguage(code); onPick?.(); }}>{short}</button>)}</div>;
 }
 
-function Navigation({ visible, activeSection }) {
-  const [open,setOpen] = useState(false);
-  const menu = useRef(null);
-  useEffect(()=>{if(!visible)setOpen(false);},[visible]);
-  const close=()=>setOpen(false);
-  useEffect(()=>{
-    if(!open)return;
-    const main=document.querySelector('main'), oldOverflow=document.body.style.overflow;
-    main.inert=true;document.body.style.overflow='hidden';
-    const resize=()=>{if(innerWidth>=900)setOpen(false);};
-    window.addEventListener('resize',resize);
-    return()=>{main.inert=false;document.body.style.overflow=oldOverflow;window.removeEventListener('resize',resize);};
-  },[open]);
-  const keys=e=>{
-    if(e.key==='Escape'){close();menu.current?.focus();}
-    if(e.key==='Tab'&&open){
-      const controls=[...e.currentTarget.querySelectorAll('a,button')].filter(el=>el.getClientRects().length);
-      const first=controls[0],last=controls.at(-1);
-      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
-      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
-    }
+const LINKS = [['sobre', 'Quem sou'], ['projetos', 'Projetos'], ['trajetoria', 'Trajetória'], ['ferramentas', 'Ferramentas'], ['certificados', 'Certificados']];
+function Navigation({ state }) {
+  const [open, setOpen] = useState(false), button = useRef(null), hidden = state.nav === 'hidden';
+  useEffect(() => { if (hidden) setOpen(false); }, [hidden]);
+  useEffect(() => { document.documentElement.style.overflow = open ? 'hidden' : ''; return () => { document.documentElement.style.overflow = ''; }; }, [open]);
+  const jump = id => e => { e.preventDefault(); setOpen(false); document.documentElement.style.overflow = ''; go(id); history.replaceState(null, '', `#${id}`); };
+  const keys = e => {
+    if (!open) return; if (e.key === 'Escape') { setOpen(false); button.current?.focus(); }
+    if (e.key === 'Tab') { const all = [...e.currentTarget.querySelectorAll('a,button')].filter(x => x.offsetParent), first = all[0], last = all.at(-1); if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
   };
-  return localize(<header className={`${s.navigation} ${visible?s.navigationVisible:''}`} inert={!visible?true:undefined} onKeyDown={keys}>
-    <div className={`${s.container} ${s.navInner}`}>
-      <a className={s.navHome} href="#inicio" aria-label="Voltar ao início"><img draggable={false} src="/images/arthur-profile.webp" alt="" width="32" height="32"/>Arthur Moury</a>
-      <nav id="site-menu" className={`${s.navLinks} ${open?s.navOpen:''}`} aria-label="Navegação principal">{[['sobre','Quem sou'],['projetos','Projetos'],['trajetoria','Trajetória'],['certificados','Certificados'],['processo','Na prática']].map(([id,label])=>localize(<a key={id} href={`#${id}`} onClick={close} aria-current={activeSection===id?'location':undefined}>{label}</a>))}<button className={s.mobileLanguageMenu} onClick={()=>{close();window.dispatchEvent(new Event('portfolio:language'));}}>Idioma / Language</button></nav>
-      <div className={s.navActions}><a href="#contato" onClick={close} className={s.navContact} aria-label="Vamos conversar" aria-current={activeSection==='contato'?'location':undefined}><span>Vamos conversar</span><ArrowUpRight size={16} /></a><button ref={menu} className={s.menuButton} aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="site-menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
-    </div>
-  </header>);
+  return <header className="nav" data-state={state.nav} data-open={open} inert={hidden} onKeyDown={keys}>
+    <a className="nav-home" href="#inicio" onClick={jump('inicio')} aria-label={t('Voltar ao início')}><img src={asset('/images/arthur-avatar.webp')} alt="" width="34" height="34"/><span>Arthur Moury</span></a>
+    <nav id="menu" aria-label={t('Navegação principal')}>{LINKS.map(([id, label]) => <a key={id} href={`#${id}`} onClick={jump(id)} aria-current={state.section === id ? 'location' : undefined}>{t(label)}</a>)}</nav>
+    <div className="nav-side"><Languages/><a className="talk" href="#contato" onClick={jump('contato')}>{t('Vamos conversar')}</a>
+      <button ref={button} type="button" className="burger" aria-expanded={open} aria-controls="menu" aria-label={t(open ? 'Fechar menu' : 'Abrir menu')} onClick={() => setOpen(!open)}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
+  </header>;
 }
 
-function About() {
-  return localize(<section id="sobre" className={s.about} aria-labelledby="about-title" data-context="pessoa"><div className={`${s.container} ${s.aboutGrid}`}>
-    <h2 id="about-title" data-about-piece>Antes dos <br />projetos, <br />a pessoa.</h2>
-    <figure className={s.aboutPortrait} data-about-photo><img draggable={false} src="/images/arthur-profile.webp" width="960" height="960" alt="Arthur Moury" loading="lazy"/></figure>
-    <div className={s.aboutCopy}><p className={s.aboutLead} data-about-piece>Sou Arthur, estudante de Ciência da Computação na CESAR School e estagiário em IA Ops na Roomi.</p><p className={s.aboutText} data-about-piece>Gosto de entender como as coisas funcionam e transformar esse entendimento em algo que as pessoas possam usar. Desenvolvimento, dados e automação são algumas das formas que encontrei de fazer isso.</p><div className={s.aboutLinks}><a data-about-piece href={`mailto:${profile.email}`}><Mail size={18}/>{profile.email}</a><a data-about-piece href={profile.linkedin} {...external}><Linkedin size={17}/>LinkedIn</a><a data-about-piece href={profile.github} {...external}><Github size={17}/>GitHub</a></div></div>
-    <div className={s.aboutDetails}><dl><div data-about-piece data-context="faculdade"><dt><GraduationCap size={20}/>Formação</dt><dd>Ciência da Computação<span>CESAR School, 4º período</span></dd></div><div data-about-piece data-context="trabalho"><dt><BriefcaseBusiness size={19}/>Hoje</dt><dd>IA Ops na Roomi<span>Desenvolvimento, automação e qualidade</span></dd></div><div data-about-piece data-context="pessoa"><dt><MapPin size={19}/>De onde eu venho</dt><dd>Recife, Pernambuco<span>Inglês fluente</span></dd></div></dl><a data-about-piece className={s.cvLink} href="/Arthur-Moury-CV.pdf" {...external}><FileDown size={21}/><span>Meu currículo<small>Formação e experiência em um PDF</small></span><ArrowUpRight size={19}/></a></div>
-  </div></section>);
+function Hero({ still, booting, onLanguage }) {
+  return <section id="inicio" className="hero"><h1 className="sr">Arthur Moury</h1>
+    {still && <picture><source media="(max-width: 819px)" srcSet={asset('/images/abertura-m.webp')}/><img className="hero-still" src={asset('/images/abertura.webp')} alt="" width="1600" height="900"/></picture>}
+    {!still && booting !== 'done' && <div className="screen" data-screen><div className="choose" role="group" aria-label="Escolha seu idioma. Choose your language." data-ready={booting === 'ready'} inert={booting !== 'ready'}>
+      <button type="button" lang="pt-BR" onClick={() => onLanguage('pt')}>Português</button><button type="button" lang="en" onClick={() => onLanguage('en')}>English</button></div></div>}
+  </section>;
 }
 
-function Career({ onOpen, activeChapter, reduced, onChapterChange }) {
-  const stage=useRef(null);
-  return localize(<section id="trajetoria" data-career-story className={s.career} aria-labelledby="career-title"><div className={s.container}>
-    <div className={s.careerIntro}><h2 id="career-title"><TextReveal text="O que me trouxe"/><TextReveal text="até aqui."/></h2></div>
-    <div className={s.careerGrid} data-career-grid><div className={s.careerScene} data-career-scene><div className={s.chapterList}>{chapters.map((c,i)=>localize(<article id={`capitulo-${c.id}`} key={c.id} className={`${s.chapter} ${i===activeChapter?s.chapterActive:''}`} data-chapter={i} data-context={c.context}>
-      <span className={s.chapterMarker} data-career-date>{c.marker}</span><p className={s.organization} data-career-org><TextReveal text={c.organization}/></p><h3 data-career-title><TextReveal text={c.title}/></h3><p className={s.chapterRole} data-career-role>{c.role}</p><p className={s.chapterText} data-career-copy><TextReveal text={`${c.text} ${c.proof}`}/></p>{c.client&&<div className={s.chapterClient} data-career-client><span>Cliente</span><img draggable={false} src={c.clientLogo} alt={`Logo de ${c.client}`} width="100" height="50" loading="lazy"/></div>}{c.stack&&<p className={s.chapterStack} data-career-stack><span>Tecnologias</span><TextReveal text={c.stack}/></p>}{c.site&&<a className={s.textLink} data-career-link href={c.site} {...external}>Documentação no Google Sites<ArrowUpRight size={16}/></a>}
-      <div className={s.chapterMobile} data-chapter-mobile data-image-fit={c.fit} style={{'--chapter-bg':c.background}}><button onClick={()=>onOpen({image:c.image,title:c.organization,caption:''})} aria-label={`Ampliar imagem de ${c.organization}`}><img draggable={false} src={c.image} alt={c.caption} width="1260" height="710" loading="lazy"/>{c.brandImage&&<img draggable={false} className={s.chapterBrand} src={c.brandImage} alt="CESAR School" width="70" height="70"/>}<ScanLine size={20}/></button></div>
-    </article>))}</div><aside ref={stage} className={s.careerStage} aria-label="Visuais da trajetória"><div className={s.chapterImages}>{chapters.map((c,i)=>localize(<button key={c.id} className={s.chapterVisual} data-image-fit={c.fit} style={{'--chapter-bg':c.background}} data-chapter-visual={i} data-active={activeChapter===i} onClick={()=>onOpen({image:c.image,title:c.organization,caption:''})} tabIndex={activeChapter===i?0:-1} aria-hidden={activeChapter!==i} aria-label={`Ampliar imagem: ${c.caption}`}><img draggable={false} src={c.image} alt={c.caption} width="1260" height="710" loading="lazy"/>{c.brandImage&&<img draggable={false} className={s.chapterBrand} src={c.brandImage} alt="CESAR School" width="70" height="70"/>}</button>))}</div></aside><CareerMorph reduced={reduced} onChapterChange={onChapterChange}/></div></div>
-  </div></section>);
+function About({ still }) {
+  return <section id="sobre" className="about" aria-labelledby="sobre-titulo"><div className="pin">
+    {still ? <img className="about-photo" src={asset('/images/arthur-profile.webp')} alt="Arthur Moury" width="960" height="960"/> : <div className="hit badge-hit" data-hit="badge" role="img" aria-label={t('Crachá de Arthur Moury. Arraste para balançar.')}/>}
+    <div className="about-copy">
+      <h2 id="sobre-titulo" data-about>{t('Quem sou')}</h2>
+      <div data-about><p className="lead">{t('Cheguei à metade da graduação em Ciência da Computação construindo agentes de IA, automações e produtos digitais.')}</p>
+        <p>{t('Estudo na CESAR School, em Recife, com conclusão prevista para dezembro de 2028.')}</p>
+        <ul className="interests">{interests.map(i => <li key={i}>{t(i)}</li>)}</ul></div>
+      <div className="social" data-about><a href={profile.linkedin} {...external}><Linkedin/>LinkedIn</a><a href={profile.github} {...external}><Github size={18}/>GitHub</a><a href={`mailto:${profile.email}`}><Mail size={18}/>{t('E-mail')}</a></div>
+    </div></div></section>;
 }
 
-function Curriculum() {
-  return localize(<section id="curriculo" className={s.curriculum} data-context="pessoa"><div className={`${s.container} ${s.curriculumInner}`}><FileDown size={46} strokeWidth={1.2}/><div><h2>O percurso completo,<br/>para levar com você.</h2><p>Formação, experiências e competências reunidas no meu currículo.</p></div><LinkButton href="/Arthur-Moury-CV.pdf" {...external}>Abrir currículo</LinkButton></div></section>);
+function Projects({ still, stage, onOpen }) {
+  const list = useRef([]);
+  const focus = i => { const g = stage.current?.gallery; if (g) { g.focus = i; if (i >= 0) g.turnTo(i); } };
+  const keys = (e, i) => { const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; const to = step ? (i + step + projects.length) % projects.length : e.key === 'Home' ? 0 : e.key === 'End' ? projects.length - 1 : -1; if (to >= 0) { e.preventDefault(); list.current[to].focus({ preventScroll: true }); } };
+  const open = i => e => { const hit = e.currentTarget.dataset.hit ? e.currentTarget : document.querySelectorAll('[data-hit=ring]')[i]; onOpen({ kind: 'project', index: i, from: still ? e.currentTarget.getBoundingClientRect() : hit?.style.visibility === 'visible' ? hit.getBoundingClientRect() : null, back: list.current[i] || e.currentTarget }); };
+  return <section id="projetos" className="projects" aria-labelledby="projetos-titulo"><div className="pin" data-drag="ring">
+    <h2 id="projetos-titulo"><span data-rise><span>{t('Minha bagagem')}</span></span> <span data-rise><span>{t('em projetos.')}</span></span></h2>
+    {!still && projects.map((p, i) => <button key={p.id} type="button" className="hit" data-hit="ring" tabIndex={-1} aria-hidden="true" onPointerEnter={e => { if (e.pointerType === 'mouse' && stage.current) stage.current.gallery.hover = i; }} onPointerLeave={() => { if (stage.current) stage.current.gallery.hover = -1; }} onClick={open(i)}/>)}
+    <ol className={still ? 'covers' : 'keyboard-list'}>{projects.map((p, i) => <li key={p.id}><button type="button" ref={e => { list.current[i] = e; }} aria-haspopup="dialog" data-light={i % 2 === 0} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) focus(i); }} onBlur={() => focus(-1)} onKeyDown={e => keys(e, i)} onClick={open(i)}>{still && <img src={asset(p.mark)} alt="" loading="lazy" width="240" height="180"/>}<span>{p.name}</span></button></li>)}</ol>
+  </div></section>;
 }
 
-function Contact({ reduced }) {
-  const form = useRef(null);
-  const [errors,setErrors] = useState({});
-  const [draft,setDraft] = useState(null);
-  const [subject,setSubject] = useState('');
-  const [copyStatus,setCopyStatus] = useState('');
+function Journey({ still, stage }) {
+  return <section id="trajetoria" className="journey" aria-labelledby="trajetoria-titulo"><div className="pin">
+    <h2 id="trajetoria-titulo" data-wall-title>{t('Minha trajetória')}</h2>
+    {chapters.map((c, i) => <article key={c.id} className="chapter" data-chapter={i} data-side={i % 2 ? 'right' : 'left'} onFocus={() => { const s = stage.current; if (s && s.gallery.weights[i] < .5) scrollTo({ top: s.chapterScroll(i), behavior: 'instant' }); }}>
+      {still && <img className="chapter-image" src={asset(c.featureImage || c.image)} alt={t(c.featureCaption || c.caption)} loading="lazy" width={c.featureSize[0]} height={c.featureSize[1]}/>}
+      <div><p className="chapter-date">{t(c.marker)}</p><h3>{t(c.organization)}</h3><p className="chapter-role">{t(c.role)}</p><p>{t(c.story)}</p>
+        {c.flow && <ol className="flow">{c.flow.map(f => <li key={f}>{t(f)}</li>)}</ol>}
+        {c.client && c.id !== 'gaita-hero' && <p className="client"><span>{t('Cliente')}</span><img data-plate={c.client === 'Edenred'} src={asset(c.clientLogo)} alt={c.client} height="30" width="110" loading="lazy"/></p>}
+        {c.site && <a className="text-link" href={c.site} {...external} tabIndex={0}>{t('Documentação no Google Sites')}<ArrowUpRight size={16}/></a>}</div>
+    </article>)}
+  </div></section>;
+}
+
+function Tools({ still, stage, onOpen }) {
+  const [category, setCategory] = useState('all');
+  const shown = tools.filter(x => category === 'all' || x.category === category), belt = () => stage.current?.belt;
+  const pick = c => { setCategory(c); belt()?.filter(c); };
+  const open = i => e => onOpen({ kind: 'tool', index: i, from: still || e.currentTarget.dataset.hit ? e.currentTarget.getBoundingClientRect() : null, back: e.currentTarget });
+  const focus = i => { const b = belt(); if (!b) return; b.focus = i; if (i >= 0) { b.offset = b.tokens[i].slot * b.space; b.velocity = -.0; } };
+  return <section id="ferramentas" className="tools" aria-labelledby="ferramentas-titulo"><div className="pin" data-drag="tools">
+    <div className="tools-head"><h2 id="ferramentas-titulo"><span data-rise><span>{t('Minhas ferramentas')}</span></span></h2>
+      <div className="filters" role="group" aria-label={t('Filtrar ferramentas')}>{['all', ...toolCategories].map(c => <button key={c} type="button" aria-pressed={category === c} onClick={() => pick(c)}>{t(c === 'all' ? 'Todas' : c)}</button>)}</div></div>
+    {still ? <ul className="tool-grid">{shown.map(x => <li key={x.id}><button type="button" onClick={open(tools.indexOf(x))} style={{ '--c': x.color }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={x.path}/></svg>{x.name}</button></li>)}</ul> : <>
+      {tools.map((x, i) => <button key={x.id} type="button" className="hit tool-hit" data-hit="tool" tabIndex={-1} aria-hidden="true" onPointerEnter={e => { if (e.pointerType === 'mouse' && belt()) belt().hover = i; }} onPointerLeave={() => { if (belt()) belt().hover = -1; }} onClick={open(i)}><span>{x.name}</span></button>)}
+      <ul className="keyboard-list" aria-label={t('Lista de ferramentas')}>{shown.map(x => { const i = tools.indexOf(x); return <li key={x.id}><button type="button" aria-haspopup="dialog" onFocus={() => focus(i)} onBlur={() => focus(-1)} onClick={open(i)}>{x.name}</button></li>; })}</ul></>}
+  </div></section>;
+}
+
+function Certificates({ still, stage, onOpen }) {
+  const belt = () => stage.current?.belt;
+  const open = i => e => onOpen({ kind: 'certificate', index: i, from: still || e.currentTarget.dataset.hit ? e.currentTarget.getBoundingClientRect() : null, back: e.currentTarget });
+  const focus = i => { const b = belt(); if (!b) return; b.sheetFocus = i; if (i >= 0) { const s = b.sheets[i]; b.rows[s.row] = -s.slot * b.cg; } };
+  return <section id="certificados" className="certificates" aria-labelledby="certificados-titulo"><div className="pin" data-drag="certs">
+    <div className="certificates-head"><h2 id="certificados-titulo"><span data-rise><span>{t('Certificados')}</span></span></h2><a className="text-link" href={profile.drive} {...external}>{t('Ver pasta no Drive')}<ArrowUpRight size={17}/></a></div>
+    {still ? <ul className="certificate-grid">{certificates.map((c, i) => <li key={c.id}><button type="button" onClick={open(i)}><img src={asset(c.thumbnail)} alt="" width={c.width} height={c.height} loading="lazy"/><span>{t(c.title)}</span></button></li>)}</ul> : <>
+      {certificates.map((c, i) => <button key={c.id} type="button" className="hit certificate-hit" data-hit="cert" tabIndex={-1} aria-hidden="true" onPointerEnter={e => { if (e.pointerType === 'mouse' && belt()) belt().sheetHover = i; }} onPointerLeave={() => { if (belt()) belt().sheetHover = -1; }} onClick={open(i)}><span>{t(c.title)}</span></button>)}
+      <ul className="keyboard-list" aria-label={t('Lista de certificados')}>{certificates.map((c, i) => <li key={c.id}><button type="button" aria-haspopup="dialog" onFocus={() => focus(i)} onBlur={() => focus(-1)} onClick={open(i)}>{t(c.title)}</button></li>)}</ul></>}
+  </div></section>;
+}
+
+function Contact() {
+  const [errors, setErrors] = useState({}), [draft, setDraft] = useState(null), [subject, setSubject] = useState(''), [status, setStatus] = useState('');
   const submit = e => {
-    e.preventDefault();
-    const values = Object.fromEntries(new FormData(e.currentTarget));
-    const next = {};
-    if(values.name.trim().length < 2) next.name = 'Informe seu nome com pelo menos 2 caracteres.';
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) next.email = 'Informe um e-mail válido.';
-    if(!values.subject) next.subject = 'Escolha o assunto da conversa.';
-    if(values.message.trim().length < 10) next.message = 'Conte um pouco mais: use pelo menos 10 caracteres.';
-    setErrors(next); setCopyStatus('');
-    if(Object.keys(next).length) { setDraft(null); document.getElementById(`contact-${Object.keys(next)[0]}`)?.focus(); return; }
-    setDraft({ ...values, subject:t(values.subject), body:`${t('Olá, Arthur!')}\n\n${values.message.trim()}\n\n${values.name.trim()}\n${values.email.trim()}` });
+    e.preventDefault(); const v = Object.fromEntries(new FormData(e.currentTarget)), next = {};
+    if (v.name.trim().length < 2) next.name = 'Informe seu nome com pelo menos 2 caracteres.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) next.email = 'Informe um e-mail válido.';
+    if (!v.subject) next.subject = 'Escolha o assunto da conversa.';
+    if (v.message.trim().length < 10) next.message = 'Conte um pouco mais: use pelo menos 10 caracteres.';
+    setErrors(next); setStatus('');
+    if (Object.keys(next).length) { setDraft(null); document.getElementById(`contact-${Object.keys(next)[0]}`)?.focus(); return; }
+    setDraft({ subject: t(v.subject), body: `${t('Olá, Arthur!')}\n\n${v.message.trim()}\n\n${v.name.trim()}\n${v.email.trim()}` });
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(`${t('Para')}: ${profile.email}\n${t('Assunto')}: ${draft.subject}\n\n${draft.body}`); setCopyStatus('Mensagem copiada. Cole no seu e-mail para enviar.'); } catch { setCopyStatus('Não foi possível copiar. Use o link para abrir seu e-mail.'); } };
-  const props = id => ({ id:`contact-${id}`,name:id,'aria-invalid':!!errors[id],'aria-describedby':errors[id] ? `error-${id}` : undefined,onChange:() => { setDraft(null); if(errors[id]) setErrors(prev=>({...prev,[id]:undefined})); } });
-  return localize(<section id="contato" className={s.contact} data-section="contato" data-context="pessoa" aria-labelledby="contact-title"><div className={`${s.container} ${s.contactGrid}`}><div className={s.contactCopy}><p className={s.sectionKicker}>Contato</p><h2 id="contact-title">Sempre há espaço<br />para uma<br /><span>boa conversa.</span></h2><p>Uma oportunidade, uma dúvida ou só uma troca de ideias. Pode chegar, vou gostar de ouvir você.</p><a className={s.contactEmail} href={`mailto:${profile.email}`}>{profile.email}<ArrowUpRight size={20} /></a><div className={s.contactLinks}><a href={profile.linkedin} {...external}>LinkedIn<ArrowUpRight size={15} /></a><a href={profile.github} {...external}>GitHub<ArrowUpRight size={15} /></a><a href="/Arthur-Moury-CV.pdf" target="_blank">Currículo<ArrowUpRight size={15} /></a></div><p className={s.address}><MapPin size={15} /> Recife, Pernambuco</p></div><form ref={form} className={s.contactForm} noValidate onSubmit={submit}>
-      <p>Comece por aqui.<span>O formulário prepara a mensagem no seu aplicativo de e-mail.</span></p>
-      <div className={s.formField}><label htmlFor="contact-name">Seu nome <span>(obrigatório)</span></label><input {...props('name')} autoComplete="name" maxLength={100} required placeholder="Como posso te chamar?" />{errors.name && <span className={s.fieldError} id="error-name">{errors.name}</span>}</div>
-      <div className={s.formField}><label htmlFor="contact-email">Seu e-mail <span>(obrigatório)</span></label><input {...props('email')} type="email" autoComplete="email" maxLength={150} required placeholder="voce@exemplo.com" />{errors.email && <span className={s.fieldError} id="error-email">{errors.email}</span>}</div>
-      <div className={s.formField}><label id="subject-label" htmlFor="contact-subject">Sobre o que vamos conversar?</label><SubjectSelect value={subject} onChange={value=>{setSubject(value);setDraft(null);setErrors(previous=>({...previous,subject:undefined}));}} invalid={!!errors.subject} describedBy={errors.subject?'error-subject':undefined}/>{errors.subject && <span className={s.fieldError} id="error-subject">{errors.subject}</span>}</div>
-      <div className={s.formField}><label htmlFor="contact-message">Conte um pouco <span>(obrigatório)</span></label><textarea {...props('message')} required rows={3} maxLength={1800} placeholder="O que você tem em mente?" />{errors.message && <span className={s.fieldError} id="error-message">{errors.message}</span>}</div>
-      <button className={s.button} type="submit">Preparar e-mail<ArrowUpRight size={19} /></button>
-      <div className={s.formStatus} aria-live="polite">{Object.values(errors).some(Boolean) && <p>Confira os campos indicados para continuar.</p>}{draft && <div className={s.draft}><strong><Check size={17} /> Mensagem pronta para revisar.</strong><p>Abra seu aplicativo e envie quando estiver tudo certo.</p><div><a href={`mailto:${profile.email}?subject=${encodeURIComponent(`[${t('Portfólio')}] ${draft.subject}`)}&body=${encodeURIComponent(draft.body)}`} className={s.textLink}>Abrir meu e-mail<ArrowUpRight size={16} /></a><button type="button" onClick={copy}><Copy size={15} /> Copiar mensagem</button></div></div>}{copyStatus && <p>{copyStatus}</p>}</div>
-    </form></div>
-    <footer className={`${s.container} ${s.footer}`}><div className={s.footerTop}><FooterSignature reduced={reduced}/><nav aria-label="Navegação do rodapé"><a href="#sobre">Quem sou</a><a href="#trajetoria">Trajetória</a><a href="#projetos">Projetos</a><a href={reduced?'/?motion=full':'/?motion=reduce'}>{reduced?'Versão com animações':'Reduzir animações'}</a></nav></div><div className={s.footerBottom}><span>© 2026 Arthur Moury</span><a href="#inicio">Voltar ao início <ArrowUpRight size={14}/></a></div></footer>
-  </section>);
+  const copy = async () => { try { await navigator.clipboard.writeText(`${t('Para')}: ${profile.email}\n${t('Assunto')}: ${draft.subject}\n\n${draft.body}`); setStatus('Mensagem copiada. Cole no seu e-mail para enviar.'); } catch { setStatus('Não foi possível copiar. Use o link para abrir seu e-mail.'); } };
+  const field = id => ({ id: `contact-${id}`, name: id, required: true, 'aria-invalid': !!errors[id], 'aria-describedby': errors[id] ? `error-${id}` : undefined, onChange: () => { setDraft(null); if (errors[id]) setErrors(p => ({ ...p, [id]: undefined })); } });
+  const error = id => errors[id] && <span className="error" id={`error-${id}`}>{t(errors[id])}</span>;
+  return <div className="daylight">
+    <section id="curriculo" className="resume" aria-labelledby="curriculo-titulo"><h2 id="curriculo-titulo">{t('Currículo')}</h2><div><p>{t('Formação, experiência e projetos em um documento.')}</p><a className="solid" href={cvLink} {...external}>{t('Currículo em PDF')}<ArrowUpRight size={18}/></a></div></section>
+    <section id="contato" className="contact" aria-labelledby="contato-titulo"><div><h2 id="contato-titulo">{t('Vamos conversar')}</h2><a className="mail" href={`mailto:${profile.email}`}>{profile.email}</a><div className="social"><a href={profile.linkedin} {...external}><Linkedin/>LinkedIn</a><a href={profile.github} {...external}><Github size={18}/>GitHub</a></div></div>
+      <form noValidate onSubmit={submit}><p>{t('Prepare a mensagem e envie pelo seu aplicativo de e-mail.')}</p>
+        <div className="row"><div><label htmlFor="contact-name">{t('Seu nome')}</label><input {...field('name')} autoComplete="name" maxLength={100}/>{error('name')}</div><div><label htmlFor="contact-email">{t('Seu e-mail')}</label><input {...field('email')} type="email" autoComplete="email" maxLength={150}/>{error('email')}</div></div>
+        <div><label id="subject-label" htmlFor="contact-subject">{t('Sobre o que vamos conversar?')}</label><SubjectSelect value={subject} onChange={v => { setSubject(v); setDraft(null); setErrors(p => ({ ...p, subject: undefined })); }} invalid={!!errors.subject} describedBy={errors.subject ? 'error-subject' : undefined}/>{error('subject')}</div>
+        <div><label htmlFor="contact-message">{t('Conte um pouco')}</label><textarea {...field('message')} rows={4} maxLength={1800}/>{error('message')}</div>
+        <button className="solid" type="submit">{t('Preparar e-mail')}</button>
+        <div className="status" aria-live="polite">{draft && <div><p><Check size={18}/>{t('Mensagem pronta para revisar.')}</p><a className="text-link" href={`mailto:${profile.email}?subject=${encodeURIComponent(`[${t('Portfólio')}] ${draft.subject}`)}&body=${encodeURIComponent(draft.body)}`}>{t('Abrir meu e-mail')}<ArrowUpRight size={16}/></a><button type="button" className="text-link" onClick={copy}><Copy size={15}/>{t('Copiar mensagem')}</button></div>}{status && <p>{t(status)}</p>}</div>
+      </form></section></div>;
 }
 
-function ImageDialog({ value, onClose }) {
-  const dialog = useRef(null);
-  const containFocus = e => {
-    if(e.key !== 'Tab') return;
-    const focusable = [...dialog.current.querySelectorAll('button, a[href], [tabindex="0"]')];
-    const first = focusable[0], last = focusable.at(-1);
-    if(!first) { e.preventDefault(); return; }
-    if(e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if(!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  };
+function End({ still, show, onMotion }) {
+  return <footer id="fim" className="end"><div className="pin"><div className="signature" data-show={still || show}><p>Arthur Moury</p><div><a href="#inicio" onClick={e => { e.preventDefault(); go('inicio', still ? 'auto' : 'instant'); }}>{t('Voltar ao início')}</a><button type="button" onClick={onMotion}>{t(still ? 'Ativar animações' : 'Reduzir animações')}</button></div></div></div></footer>;
+}
+
+function Sheet({ value, onClose, onIndex, stage }) {
+  const dialog = useRef(null), veil = useRef(null), media = useRef(null), copy = useRef(null), closing = useRef(false), exit = useRef(null);
+  const { kind, index, from } = value, item = { project: projects, tool: tools, certificate: certificates }[kind][index];
+  const quick = document.documentElement.dataset.mode === 'static';
+  const flip = () => { const b = media.current.getBoundingClientRect(); return from && from.width ? { x: from.left + from.width / 2 - b.left - b.width / 2, y: from.top + from.height / 2 - b.top - b.height / 2, s: Math.max(from.width / b.width, .12) } : { x: 0, y: 70, s: .86 }; };
   useEffect(() => {
-    if(!value) return;
-    const previous = document.activeElement;
-    const d = dialog.current;
-    d.showModal();
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { d.close(); document.body.style.overflow = oldOverflow; previous?.focus(); };
-  }, [value]);
-  return localize(<dialog ref={dialog} className={s.dialog} aria-labelledby="image-dialog-title" onKeyDown={containFocus} onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if(e.target === e.currentTarget) onClose(); }}>{value && <div className={s.dialogContent}><div className={s.dialogHeader}><h2 id="image-dialog-title">{value.title}</h2><button autoFocus onClick={onClose} aria-label="Fechar ampliação"><X size={24} /></button></div><img draggable={false} src={value.image} alt={value.caption || value.title} /><p>{value.caption}</p>{value.url && <a className={s.textLink} href={value.url} {...external}>Ver original no Drive<ArrowUpRight size={16}/></a>}</div>}</dialog>);
+    const d = dialog.current, root = document.documentElement; d.showModal(); exit.current.focus({ preventScroll: true }); root.style.overflow = 'hidden'; let timer; const el = media.current.animate ? media.current : null;
+    if (!quick) { const f = flip(), ease = [.2, .8, .2, 1]; animate(veil.current, { opacity: [0, 1] }, { duration: .45 }); if (el) animate(el, { transform: [`translate(${f.x}px,${f.y}px) scale(${f.s})`, 'translate(0px,0px) scale(1)'], opacity: [from ? .6 : 0, 1] }, { duration: .62, ease }); [...copy.current.children].forEach((c, i) => animate(c, { opacity: [0, 1], transform: ['translateY(22px)', 'translateY(0px)'] }, { duration: .5, delay: .16 + i * .05, ease })); timer = setTimeout(() => { if (stage.current) stage.current.paused = true; }, 500); }
+    return () => { clearTimeout(timer); if (stage.current) stage.current.paused = false; root.style.overflow = ''; if (d.open) d.close(); };
+  }, []);
+  const close = async () => {
+    if (closing.current) return; closing.current = true; if (stage.current) stage.current.paused = false;
+    if (!quick) { const f = flip(), o = { duration: .38, ease: [.5, 0, .75, .2] }; [...copy.current.children].forEach(c => animate(c, { opacity: 0, transform: 'translateY(14px)' }, { duration: .2 })); animate(media.current, { transform: `translate(${f.x}px,${f.y}px) scale(${f.s})`, opacity: 0 }, o); await animate(veil.current, { opacity: 0 }, o).finished?.catch?.(() => {}); }
+    onClose(); setTimeout(() => value.back?.focus?.({ preventScroll: true }), 60);
+  };
+  const step = n => { const to = (index + n + projects.length) % projects.length; onIndex(to); if (!quick) { animate(media.current, { opacity: [0, 1], transform: [`translate(${n * 46}px,0px) scale(1)`, 'translate(0px,0px) scale(1)'] }, { duration: .45, ease: [.2, .8, .2, 1] }); animate(copy.current, { opacity: [0, 1] }, { duration: .45 }); } };
+  const keys = e => { if (kind === 'project' && !e.altKey) { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); } };
+  return <dialog ref={dialog} className="sheet" data-kind={kind} aria-labelledby="sheet-title" onKeyDown={keys} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === e.currentTarget || e.target === veil.current) close(); }}>
+    <div className="veil" ref={veil}/>
+    <div className="sheet-body" data-lenis-prevent>
+      <div className="sheet-media" ref={media} data-mark={item.id === 'cortech'} style={kind === 'tool' ? { '--c': item.color } : kind === 'certificate' ? { '--ratio': item.width / item.height } : undefined}>
+        {kind === 'project' && <img key={item.id} src={asset(item.image)} alt={`${t(item.imageType)}, ${item.name}`}/>}
+        {kind === 'tool' && <svg viewBox="0 0 24 24" aria-hidden="true">{[5, 4, 3, 2, 1, 0].map(n => <path key={n} d={item.path} transform={`translate(${n * .16} ${n * .16})`} data-depth={n}/>)}</svg>}
+        {kind === 'certificate' && <img src={asset(item.image)} alt={t(item.title)} width={item.width} height={item.height}/>}
+      </div>
+      <div className="sheet-copy" ref={copy}>
+        <h2 id="sheet-title">{kind === 'certificate' ? t(item.title) : item.name}</h2>
+        {kind === 'project' && <><p className="sheet-lead">{t(item.detail)}</p><div className="stack"><h3>{t('Tecnologias')}</h3><ul>{item.tech.map(x => <li key={x}>{x}</li>)}</ul></div>
+          <div className="sheet-actions">{item.live && <a className="solid" href={item.live} {...external}>{t('Acessar produto')}<ArrowUpRight size={18}/></a>}{item.repo && !item.private ? <a className="outline" href={`https://github.com/${item.repo}`} {...external}><Github size={18}/>GitHub</a> : <span>{t(item.private ? 'Código privado' : 'Código não publicado')}</span>}</div></>}
+        {kind === 'tool' && <><p className="sheet-lead">{getText(item)}</p><p className="muted">{t(item.category)}</p></>}
+        {kind === 'certificate' && <><p className="muted">{item.issuer}</p>{!item.redacted && <a className="text-link" href={item.url} {...external}>{t('Ver original no Drive')}<ArrowUpRight size={16}/></a>}</>}
+      </div>
+      <div className="sheet-tools">{kind === 'project' && <><button type="button" onClick={() => step(-1)} aria-label={t('Projeto anterior')}><ArrowLeft size={20}/></button><button type="button" onClick={() => step(1)} aria-label={t('Próximo projeto')}><ArrowRight size={20}/></button></>}<button ref={exit} type="button" onClick={close} aria-label={t('Fechar')}><X size={22}/></button></div>
+    </div></dialog>;
 }
-
+const getText = item => (document.documentElement.lang === 'en' ? item.en : item.pt);
 
 export default function App() {
-  const root=useRef(null);
-  const reduced=useReducedMotion();
-  const [navigationVisible,setNavigationVisible]=useState(false);
-  const [activeChapter,setActiveChapter]=useState(0);
-  const [activeSection,setActiveSection]=useState('inicio');
-  const [image,setImage]=useState(null);
-  usePageMotion(root,reduced,setNavigationVisible,setActiveChapter,setActiveSection);
-  return localize(<div ref={root} className={s.app} data-reduced-motion={reduced}><a className={s.skipLink} href="#sobre">Pular para informações pessoais</a><Navigation visible={navigationVisible} activeSection={activeSection}/><main><div className={s.opening} data-opening><KineticHero reduced={reduced}/><About/></div><div className={s.sectionTransition} data-section-transition aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none"><defs><linearGradient id="about-gallery-surface" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34363d"/><stop offset="48%" stopColor="#202328"/><stop offset="100%" stopColor="#101214"/></linearGradient></defs><path fill="url(#about-gallery-surface)" data-transition-surface d="M0 160Q720 -100 1440 160V200H0Z"/></svg></div><ProjectGallery reduced={reduced}/><Career reduced={reduced} onOpen={setImage} activeChapter={activeChapter} onChapterChange={setActiveChapter}/><Certificates reduced={reduced} onOpen={setImage} modalOpen={!!image}/><PracticeLab reduced={reduced}/><Curriculum/><Contact reduced={reduced}/></main><ImageDialog value={image} onClose={()=>setImage(null)}/></div>);
+  useLanguage();
+  const [still, setStill] = useState(() => document.documentElement.dataset.mode === 'static'), stage = useRef(null), canvas = useRef(null);
+  const [state, setState] = useState({ nav: still ? 'full' : 'hidden', section: 'inicio', power: true, idle: false, end: false }), [booting, setBooting] = useState('start'), [sheet, setSheet] = useState(null);
+  useEffect(() => { document.documentElement.dataset.mode = still ? 'static' : 'stage'; }, [still]);
+  useEffect(() => {
+    if (still) return; let dead = false; const skip = location.hash.length > 1 || scrollY > 200;
+    const root = document.documentElement; if (!skip) { root.style.overflow = 'hidden'; history.scrollRestoration = 'manual'; scrollTo(0, 0); } else setBooting('done');
+    import('./world/stage').then(({ Stage }) => {
+      if (dead) return; const s = stage.current = new Stage(canvas.current, { skip, onState: setState, onBoot: () => { if (chosen) pick(document.documentElement.lang === 'en' ? 'en' : 'pt'); else setBooting('ready'); } });
+      label(s); if (import.meta.env.DEV) window.__stage = s;
+      return s.ready.then(() => { root.dataset.ready = '1'; if (location.hash.length > 1) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'instant' }); });
+    }).catch(e => { console.error(e); if (!dead) { root.style.overflow = ''; stage.current?.dispose(); stage.current = null; setStill(true); setState(x => ({ ...x, nav: 'full' })); } });
+    return () => { dead = true; stage.current?.dispose(); stage.current = null; };
+  }, [still]);
+  const language = useLanguage();
+  const label = s => s?.ready.then(() => s.badge?.label(asset('/images/arthur-profile.webp'), [t('Ciência da Computação'), 'CESAR School']));
+  useEffect(() => { label(stage.current); }, [language]);
+  const pick = code => { setLanguage(code); setBooting('leaving'); stage.current?.enter(); setTimeout(() => { setBooting('done'); document.documentElement.style.overflow = ''; }, 1500); };
+  const motion = () => { const next = still ? 'full' : 'reduce', u = new URL(location.href); u.hash = ''; u.searchParams.delete('motion'); try { localStorage.setItem('portfolio-motion', next); history.replaceState(null, '', u); location.reload(); } catch { u.searchParams.set('motion', next); location.href = u; } };
+  return <>
+    <a className="skip" href="#sobre">{t('Pular para o conteúdo')}</a>
+    {!still && <canvas ref={canvas} className="world" aria-hidden="true"/>}
+    <Navigation state={still ? { ...state, nav: 'full' } : state}/>
+    {!still && <><button type="button" className="power" data-hit="power" aria-pressed={state.power} disabled={!state.idle} aria-label={t(state.power ? 'Desligar tela' : 'Ligar tela')} onClick={() => { stage.current?.room.toggle(); }}/><p className="power-note" role="status" data-show={!state.power && state.idle && !state.end}>{!state.power && state.idle ? t('Ligue a tela para continuar') : ''}</p></>}
+    <main><Hero still={still} booting={booting} onLanguage={pick}/><About still={still}/><Projects still={still} stage={stage} onOpen={setSheet}/><Journey still={still} stage={stage}/><Tools still={still} stage={stage} onOpen={setSheet}/><Certificates still={still} stage={stage} onOpen={setSheet}/><Contact/></main>
+    <End still={still} show={state.end} onMotion={motion}/>
+    {sheet && <Sheet value={sheet} stage={stage} onIndex={index => setSheet(s => ({ ...s, index, from: null }))} onClose={() => setSheet(null)}/>}
+  </>;
 }

@@ -3,99 +3,22 @@ export const profile = {
   "fullName": "Arthur Moury Fernandes de Godoy Santos",
   "email": "mourygodoy@gmail.com",
   "location": "Recife, Pernambuco",
-  "education": "Ciência da Computação, CESAR School",
   "linkedin": "https://www.linkedin.com/in/arthur-moury-fernandes-de-godoy-santos-3b7872353/",
-  "github": "https://github.com/ArthurMoury"
+  "github": "https://github.com/ArthurMoury",
+  "cv": "/Arthur-Moury-CV.pdf",
+  "drive": "https://drive.google.com/drive/folders/1XRFKKlfDYoGV3jMZjAE0DvzvVM1JhHvk"
 };
 
-export const contexts = {
-  "estudos": {
-    "label": "Na prática",
-    "verb": "Explorar"
-  },
-  "pessoa": {
-    "label": "Quem sou",
-    "verb": "Conhecer"
-  },
-  "faculdade": {
-    "label": "Na faculdade",
-    "verb": "Aprender"
-  },
-  "trabalho": {
-    "label": "No trabalho",
-    "verb": "Construir"
-  },
-  "iniciativa": {
-    "label": "Por conta própria",
-    "verb": "Explorar"
-  }
-};
+export const interests = [
+  "Construção e arquitetura de agentes de IA",
+  "Curadoria de conteúdo com IA",
+  "RAG, tool calling e avaliação de respostas",
+  "Automação e testes de software",
+  "Desenvolvimento full stack",
+  "Construção de produtos para negócios"
+];
 
 export const projects = [
-  {
-    "id": "cortech",
-    "name": "Cortech",
-    "repo": "Amfgs/Cortech",
-    "private": true,
-    "live": "https://cortech-opal.vercel.app/",
-    "topic": "Saúde e cuidado",
-    "context": "iniciativa",
-    "summary": "O cuidado continua depois da consulta.",
-    "detail": "Prescrições, horários e registros de doses em um só lugar. Pacientes e profissionais acompanham a rotina de cuidado com uma conexão autorizada pelo paciente.",
-    "tech": [
-      "React",
-      "Next.js",
-      "TypeScript"
-    ],
-    "image": "/projects/cortech.jpg",
-    "imageType": "Captura da página pública",
-    "implementation": [
-      {
-        "label": "Aplicação",
-        "text": "Next.js, React e JavaScript."
-      },
-      {
-        "label": "Interface",
-        "text": "GSAP, Motion e Lucide."
-      },
-      {
-        "label": "Dados e documentos",
-        "text": "Drizzle ORM, Vercel Blob, PDF.js e Tesseract.js para leitura de documentos."
-      }
-    ]
-  },
-  {
-    "id": "freesb",
-    "name": "FreeSB",
-    "repo": "ArthurMoury/FreeSB",
-    "private": true,
-    "live": "https://free-spaceboard.vercel.app/",
-    "topic": "Colaboração visual",
-    "context": "iniciativa",
-    "summary": "Um espaço para pensar e construir junto.",
-    "detail": "Quadro colaborativo com canvas infinito para conectar notas, imagens, desenhos e decisões. Reúne trabalho em equipe, pesquisa com evidências e um espaço privado que funciona offline.",
-    "tech": [
-      "Canvas",
-      "WebSocket",
-      "MCP"
-    ],
-    "image": "/projects/freesb.jpg",
-    "imageType": "Captura da página pública",
-    "implementation": [
-      {
-        "label": "Aplicação",
-        "text": "React, Express e Zustand."
-      },
-      {
-        "label": "Canvas e interação",
-        "text": "Konva, React Konva e Motion."
-      },
-      {
-        "label": "Colaboração e dados",
-        "text": "WebSocket (ws), MCP, Neon PostgreSQL, Vercel Blob e Zod."
-      }
-    ]
-  },
   {
     "id": "betterway",
     "name": "Betterway",
@@ -103,30 +26,36 @@ export const projects = [
     "private": false,
     "live": "https://betterway-finance.vercel.app/",
     "topic": "Finanças e comportamento",
-    "context": "iniciativa",
     "summary": "Mais contexto para cada escolha financeira.",
-    "detail": "Uma experiência de inteligência financeira comportamental que conecta organização, planejamento e investimentos. Desenvolvimento web e mobile em torno das decisões do dia a dia.",
+    "caption": "O painel reúne investimentos e planejamento financeiro.",
+    "detail": "Reúne gastos, investimentos e planejamento para quem precisa decidir quanto pode gastar hoje sem perder de vista os próximos meses.",
     "tech": [
       "React",
+      "Vite",
       "Node.js",
+      "Express",
       "Expo"
     ],
     "image": "/projects/betterway.webp",
-    "imageType": "Captura da aplicação",
-    "implementation": [
-      {
-        "label": "Aplicação",
-        "text": "React e Vite na web; Node.js e Express na API."
-      },
-      {
-        "label": "Outras interfaces",
-        "text": "Expo para a aplicação mobile."
-      },
-      {
-        "label": "Construção",
-        "text": "Organização financeira, planejamento e visualização de investimentos."
-      }
-    ]
+    "mark": "/projects/marks/betterway.webp",
+    "imageType": "Captura da aplicação"
+  },
+  {
+    "id": "cortech",
+    "name": "Cortech",
+    "repo": "Amfgs/Cortech",
+    "private": true,
+    "topic": "Saúde e cuidado",
+    "summary": "Projeto autoral na área de saúde.",
+    "detail": "Projeto autoral na área de saúde. Os detalhes ainda são confidenciais.",
+    "tech": [
+      "Next.js",
+      "React",
+      "TypeScript"
+    ],
+    "image": "/projects/marks/cortech.webp",
+    "mark": "/projects/marks/cortech.webp",
+    "imageType": "Marca do projeto"
   },
   {
     "id": "nexo-ai",
@@ -135,96 +64,61 @@ export const projects = [
     "private": false,
     "live": "https://nexo-suporte-arthurmoury.netlify.app/",
     "topic": "Inteligência artificial e suporte",
-    "context": "iniciativa",
     "summary": "Um agente que consulta antes de responder.",
-    "detail": "Assistente de suporte com LLMs, ferramentas em Python e RAG sobre documentos. Responde com fontes verificadas e permite acompanhar as consultas executadas. O cenário usa uma empresa fictícia e dados sintéticos.",
+    "caption": "A consulta recupera trechos de documentos para fundamentar a resposta.",
+    "detail": "Quando uma resposta de suporte precisa de confirmação, o Nexo AI consulta a documentação e mostra os trechos que usou. A demonstração usa dados fictícios.",
     "tech": [
       "Python",
       "JavaScript",
-      "RAG",
-      "Tool calling"
+      "BM25",
+      "Gemini",
+      "OpenAI"
     ],
     "image": "/projects/nexo-ai.webp",
-    "imageType": "Captura da aplicação",
-    "implementation": [
-      {
-        "label": "Aplicação",
-        "text": "HTML, CSS e JavaScript, sem dependências de runtime de terceiros."
-      },
-      {
-        "label": "Agente e recuperação",
-        "text": "Orquestração em Python, APIs Gemini e OpenAI, tool calling e busca lexical BM25 em documentos Markdown."
-      },
-      {
-        "label": "Entrega e qualidade",
-        "text": "Interface na Netlify e backend Python na Vercel, com testes automatizados e avaliação contínua."
-      }
-    ]
+    "mark": "/projects/marks/nexo-ai.svg",
+    "imageType": "Captura da aplicação"
+  },
+  {
+    "id": "freesb",
+    "name": "FreeSB",
+    "repo": "ArthurMoury/FreeSB",
+    "private": true,
+    "live": "https://free-spaceboard.vercel.app/",
+    "topic": "Colaboração visual",
+    "summary": "Um espaço para pensar e construir junto.",
+    "caption": "Um quadro reúne notas, conexões e desenhos.",
+    "detail": "Reúne notas, imagens e desenhos em um quadro compartilhado para que a equipe consiga acompanhar uma ideia sem procurar as peças em conversas diferentes.",
+    "tech": [
+      "React",
+      "Express",
+      "Konva",
+      "WebSocket",
+      "PostgreSQL"
+    ],
+    "image": "/projects/freesb.jpg",
+    "mark": "/projects/marks/freesb.webp",
+    "imageType": "Captura da página pública"
   },
   {
     "id": "tyde",
     "name": "Tyde",
     "repo": "Gustavotorrescastro/tyde",
     "private": true,
-    "live": "https://tyde-coral.vercel.app/",
+    "live": "https://apptyde.vercel.app",
     "topic": "Inteligência territorial",
-    "context": "colaboracao",
     "summary": "Um mapa para conectar dados e território.",
-    "detail": "Atuo como colaborador no Tyde, um painel de inteligência territorial do Recife. Mapas e indicadores de saneamento, chuva, maré e histórico epidemiológico conectam os oito Distritos Sanitários e os 94 bairros da cidade.",
+    "caption": "O mapa permite relacionar indicadores por bairro e distrito.",
+    "detail": "Cruza dados de chuva, maré, saneamento e saúde em um mapa do Recife. Quem analisa um bairro pode comparar os indicadores no mesmo lugar.",
     "tech": [
       "Next.js",
       "React",
       "TypeScript",
-      "MapLibre GL"
+      "MapLibre GL",
+      "GeoJSON"
     ],
     "image": "/projects/tyde.webp",
-    "imageType": "Captura da aplicação",
-    "implementation": [
-      {
-        "label": "Aplicação",
-        "text": "Next.js, React e TypeScript."
-      },
-      {
-        "label": "Mapas",
-        "text": "MapLibre GL e GeoJSON para as camadas de distritos e bairros."
-      },
-      {
-        "label": "Dados e validação",
-        "text": "Scripts em Node.js e Python para dados públicos; testes unitários e de navegador com Playwright."
-      }
-    ]
-  },
-  {
-    "id": "sollie",
-    "name": "Sollie",
-    "repo": "ArthurMoury/Sollie",
-    "private": true,
-    "live": "https://sollie-omega.vercel.app/",
-    "topic": "Gestão agrícola",
-    "context": "iniciativa",
-    "summary": "Tecnologia perto de quem cultiva.",
-    "detail": "Plataforma de gestão agrícola com planejamento de talhões, acompanhamento de safra, insumos e finanças. A Sol.IA reúne a assistência com inteligência artificial no contexto do campo.",
-    "tech": [
-      "React",
-      "TypeScript",
-      "Vite"
-    ],
-    "image": "/projects/sollie-landing.webp",
-    "imageType": "Captura da landing page",
-    "implementation": [
-      {
-        "label": "Aplicação",
-        "text": "React, TypeScript, Vite e React Router."
-      },
-      {
-        "label": "Interface",
-        "text": "Radix UI, Tailwind CSS, Framer Motion e Recharts."
-      },
-      {
-        "label": "Dados",
-        "text": "Supabase, TanStack Query, React Hook Form e Zod."
-      }
-    ]
+    "mark": "/projects/marks/tyde.webp",
+    "imageType": "Captura da aplicação"
   },
   {
     "id": "dozao",
@@ -233,30 +127,58 @@ export const projects = [
     "private": false,
     "live": "https://dozao.vercel.app/",
     "topic": "Games e experiências multiplayer",
-    "context": "iniciativa",
     "summary": "Uma mesa de dominó para jogar junto.",
-    "detail": "Dominó com mesa e peças em 3D, partidas de quatro jogadores em duplas, modo offline com bots e salas online. A experiência inclui regras de pontuação, turnos, perfis e interação entre jogadores.",
+    "caption": "Mesa e peças em Three.js durante uma partida de teste.",
+    "detail": "Permite reunir quatro pessoas para jogar dominó em duplas à distância. Quando falta companhia, dá para jogar offline com bots.",
     "tech": [
       "React",
+      "TypeScript",
       "Three.js",
       "PeerJS"
     ],
     "image": "/projects/dozao.jpg",
-    "imageType": "Captura de uma partida de teste",
-    "implementation": [
-      {
-        "label": "Aplicação",
-        "text": "React, TypeScript e Vite."
-      },
-      {
-        "label": "Experiência 3D",
-        "text": "Three.js para mesa e peças; GSAP para as animações."
-      },
-      {
-        "label": "Multiplayer e qualidade",
-        "text": "PeerJS para comunicação entre jogadores; Vitest e jsdom nos testes."
-      }
-    ]
+    "mark": "/projects/marks/dozao.webp",
+    "imageType": "Captura de uma partida de teste"
+  },
+  {
+    "id": "sollie",
+    "name": "Sollie",
+    "repo": "ArthurMoury/Sollie",
+    "private": true,
+    "live": "https://sollie-omega.vercel.app/",
+    "topic": "Gestão agrícola",
+    "summary": "Tecnologia perto de quem cultiva.",
+    "caption": "A página apresenta o planejamento de talhões e o acompanhamento da safra.",
+    "detail": "Conecta o planejamento dos talhões aos insumos e às despesas para que o produtor acompanhe a safra sem conciliar registros separados.",
+    "tech": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Supabase",
+      "TanStack Query"
+    ],
+    "image": "/projects/sollie-landing.webp",
+    "mark": "/projects/marks/sollie.webp",
+    "imageType": "Captura da landing page"
+  },
+  {
+    "id": "re-center",
+    "name": "Re-Center",
+    "private": false,
+    "live": "https://re-center.vercel.app/",
+    "topic": "Organização de projetos",
+    "summary": "Um espaço para retomar o contexto de cada projeto.",
+    "detail": "Ao retomar um projeto, você encontra o objetivo, o ponto em que parou e as fontes de trabalho em um só lugar.",
+    "tech": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Auth.js",
+      "PostgreSQL"
+    ],
+    "image": "/projects/recenter.webp",
+    "mark": "/projects/marks/re-center.webp",
+    "imageType": "Captura da página pública"
   }
 ];
 
@@ -265,17 +187,17 @@ export const chapters = [
     "id": "formacao",
     "client": "Edenred",
     "clientLogo": "/clients/edenred.svg",
-    "marker": "2025 até agora",
+    "marker": "2025 a dez / 2028 (previsão)",
     "organization": "CESAR School",
     "role": "Ciência da Computação",
-    "title": "Aprender. Fazer. Compartilhar.",
-    "context": "faculdade",
-    "text": "Na graduação, venho construindo uma base em desenvolvimento de software, com projetos que passam por acessibilidade, hardware e aplicações full-stack.",
-    "proof": "Projeto em equipe para comparar o impacto ambiental de cartões físicos e pagamentos digitais. Reúne simulações de ciclo de vida, cenários de migração, logística reversa e indicadores de custo e impacto.",
-    "image": "/projects/card0.webp",
-    "caption": "Card0, projeto em equipe na formação acadêmica",
-    "fit": "contain",
-    "background": "#1a1d29",
+    "title": "Formação em computação",
+    "story": "No Card0, trabalhei com a equipe em simulações do impacto de cartões físicos e pagamentos digitais.",
+    "image": "/projects/cesar.webp",
+    "caption": "Marca branca da CESAR School sobre fundo laranja",
+    "featureSize": [
+      447,
+      447
+    ],
     "stack": "Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Recharts, Axios, Nodemailer e Cypress."
   },
   {
@@ -284,17 +206,25 @@ export const chapters = [
     "clientLogo": "/clients/cesar-school.png",
     "marker": "2025, projeto acadêmico",
     "organization": "Gaita Hero",
-    "role": "CESAR School, acessibilidade motora",
-    "title": "Jogar também pode começar com um sopro.",
-    "context": "faculdade",
-    "text": "Participei do desenvolvimento de um jogo figital pensado para pessoas com deficiência motora. Uma gaita adaptada transforma a pressão do sopro em comandos para acompanhar o ritmo da música.",
-    "proof": "O trabalho conectou prototipação física, sensores e experiência de uso: suporte com ajuste de altura e inclinação, montagem do circuito e testes do protótipo.",
+    "role": "Desenvolvimento back-end e sistemas embarcados",
+    "title": "Projetos de inclusão",
+    "story": "Construí o hardware da gaita adaptada e programei o sistema embarcado que transforma a pressão do sopro em comandos de jogo.",
     "image": "/projects/gaita-hero.webp",
+    "featureImage": "/projects/gaita-prototipo.webp",
+    "featureCaption": "Protótipo da gaita adaptada com sensor de pressão e Arduino",
+    "featureSize": [
+      1200,
+      1023
+    ],
     "caption": "Google Sites do Gaita Hero, projeto de acessibilidade motora",
-    "fit": "contain",
-    "background": "#1b233e",
     "stack": "Arduino, sensores de pressão BMP180, montagem eletrônica e prototipação física.",
-    "site": "https://sites.google.com/cesar.school/g3-acessibilidade-motora/in%C3%ADcio"
+    "site": "https://sites.google.com/cesar.school/g3-acessibilidade-motora/in%C3%ADcio",
+    "flow": [
+      "Sopro",
+      "BMP180",
+      "Arduino",
+      "Comando"
+    ]
   },
   {
     "id": "echo",
@@ -302,15 +232,15 @@ export const chapters = [
     "clientLogo": "/clients/jornal-do-commercio.svg",
     "marker": "2025, projeto acadêmico",
     "organization": "Echo",
-    "role": "CESAR School, Agile Coach no time de desenvolvimento",
-    "title": "Uma relação mais próxima com quem lê.",
-    "context": "faculdade",
-    "text": "No grupo Echo, trabalhamos o desafio de fidelização dos usuários do Jornal do Commercio. Participei do time de desenvolvimento como Agile Coach, em colaboração com estudantes de design e computação.",
-    "proof": "O portal reuniu perfis de usuário, notícias salvas e curtidas, recomendações e uma navegação renovada. Pesquisa, prototipação e implementação se encontraram no mesmo projeto.",
+    "role": "Desenvolvimento full stack",
+    "title": "Fidelização de leitores",
+    "story": "Desenvolvi o portal que permite aos leitores do Jornal do Commercio salvar notícias e encontrar recomendações para a próxima leitura.",
     "image": "/projects/echo.webp",
     "caption": "Google Sites do grupo Echo, projeto acadêmico de 2025",
-    "fit": "contain",
-    "background": "#2e5d49",
+    "featureSize": [
+      1375,
+      792
+    ],
     "stack": "Python, Django, HTML, CSS, JavaScript, Selenium e Azure.",
     "site": "https://sites.google.com/cesar.school/projetos2-g15/home"
   },
@@ -320,27 +250,37 @@ export const chapters = [
     "organization": "Boop Mídia",
     "role": "Estágio em automações de processos",
     "title": "Transformar rotinas em fluxos.",
-    "context": "trabalho",
-    "text": "Trabalhei com automação de processos usando n8n, Make e Zapier, além da gestão de dados no CRM Go High Level. O trabalho começava por entender a rotina e as informações que precisavam circular.",
-    "proof": "Conectei ferramentas e etapas de processos, aproximando a operação das possibilidades da automação.",
+    "story": "Conectei etapas da operação com n8n, Make e Zapier e organizei dados no CRM Go High Level.",
     "image": "/projects/boop.webp",
     "caption": "Boop Mídia, automações de processos",
-    "fit": "brand",
-    "background": "#000000"
+    "featureSize": [
+      726,
+      422
+    ],
+    "flow": [
+      "Rotina",
+      "Automação",
+      "CRM"
+    ]
   },
   {
     "id": "roomi",
     "marker": "mar / 2026 até agora",
     "organization": "Roomi",
     "role": "Estágio em IA Ops",
-    "title": "Da operação à experiência digital.",
-    "context": "trabalho",
-    "text": "Atuo com dashboards, ferramentas de análise, automações e validação de software. Também pesquiso aplicações de IA e RAG para aproximar informação e contexto de uso.",
-    "proof": "Entre os projetos, o Site de reservas conecta destinos e hospedagens. No Site Construtor de Hotéis, escolhas de configuração ganham forma em um resort 3D, acompanhado de estimativas de investimento e operação.",
+    "title": "Produtos com IA",
+    "story": "Crio produtos com IA que as pessoas usam no dia a dia. Trabalho com automação e testes de software e aplico fundamentos de arquitetura de agentes de IA. No construtor de hotéis, testo como as configurações afetam o modelo 3D e a estimativa de investimento.",
     "image": "/projects/roomi-wallpaper.webp",
+    "featureSize": [
+      1600,
+      900
+    ],
     "caption": "Roomi, desenvolvimento, IA e operação",
-    "fit": "cover",
-    "background": "#1c1c1a"
+    "flow": [
+      "Configuração",
+      "Resort 3D",
+      "Estimativa"
+    ]
   },
   {
     "id": "autoria",
@@ -348,12 +288,12 @@ export const chapters = [
     "organization": "Projetos autorais",
     "role": "Desenvolvimento de produtos",
     "title": "Ideação de startups",
-    "context": "iniciativa",
-    "text": "No Cortech, exploro como acompanhar um tratamento. No Betterway, como apoiar decisões financeiras. Na Sollie, como ajudar o produtor a planejar a safra.",
-    "proof": "A Sollie, por exemplo, participou da pré-incubação 2026.1 do Porto Digital, onde trabalhamos a proposta de valor com a equipe.",
+    "story": "Na Sollie, trabalhei com a equipe na proposta de gestão de safras durante a pré-incubação do Porto Digital.",
     "image": "/projects/sollie-brand.webp",
     "caption": "Sollie, gestão inteligente no campo",
-    "fit": "contain",
-    "background": "#22291b"
+    "featureSize": [
+      1350,
+      1080
+    ]
   }
 ];

@@ -1,4 +1,4 @@
-import { localize, t } from './i18n';
+import { t, useLanguage } from './i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
@@ -7,6 +7,7 @@ import s from './SubjectSelect.module.css';
 const options = ['Uma oportunidade profissional', 'Uma ideia de projeto', 'Uma colaboração', 'Uma conversa sobre tecnologia', 'Outro motivo'];
 
 export default function SubjectSelect({ value, onChange, invalid, describedBy }) {
+  useLanguage();
   const trigger = useRef(null), list = useRef(null), search = useRef({ text: '', time: 0 });
   const [open, setOpen] = useState(false), [active, setActive] = useState(0), [position, setPosition] = useState({});
   const close = () => setOpen(false);
@@ -46,9 +47,9 @@ export default function SubjectSelect({ value, onChange, invalid, describedBy })
       if (!open) setOpen(true); if (match >= 0) setActive(match);
     }
   };
-  return localize(<>
+  return <>
     <input type="hidden" name="subject" value={value}/>
-    <button ref={trigger} type="button" id="contact-subject" className={s.trigger} role="combobox" aria-labelledby="subject-label" aria-expanded={open} aria-haspopup="listbox" aria-controls="subject-options" aria-activedescendant={open ? `subject-option-${active}` : undefined} aria-required="true" aria-invalid={invalid} aria-describedby={describedBy} data-placeholder={!value} onKeyDown={keys} onBlur={close} onClick={() => open ? close() : show()}><span>{value || 'Escolha um assunto'}</span><ChevronDown size={18}/></button>
-    {open && createPortal(<div ref={list} id="subject-options" role="listbox" aria-labelledby="subject-label" className={s.options} style={position} onPointerDown={e => e.preventDefault()}>{options.map((option, i) => localize(<div key={option} id={`subject-option-${i}`} role="option" aria-selected={value === option} data-active={i === active} className={s.option} onPointerMove={() => setActive(i)} onClick={() => choose(i)}><span>{option}</span>{value === option && <Check size={17}/>}</div>))}</div>, document.body)}
-  </>);
+    <button ref={trigger} type="button" id="contact-subject" className={s.trigger} role="combobox" aria-labelledby="subject-label" aria-expanded={open} aria-haspopup="listbox" aria-controls="subject-options" aria-activedescendant={open ? `subject-option-${active}` : undefined} aria-required="true" aria-invalid={invalid} aria-describedby={describedBy} data-placeholder={!value} onKeyDown={keys} onBlur={close} onClick={() => open ? close() : show()}><span>{t(value || 'Escolha um assunto')}</span><ChevronDown size={18}/></button>
+    {open && createPortal(<div ref={list} id="subject-options" role="listbox" aria-labelledby="subject-label" className={s.options} style={position} onPointerDown={e => e.preventDefault()}>{options.map((option, i) => <div key={option} id={`subject-option-${i}`} role="option" aria-selected={value === option} data-active={i === active} className={s.option} onPointerMove={() => setActive(i)} onClick={() => choose(i)}><span>{t(option)}</span>{value === option && <Check size={17}/>}</div>)}</div>, document.body)}
+  </>;
 }

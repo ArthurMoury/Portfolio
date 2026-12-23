@@ -68,3 +68,6 @@ Referências: Blur Text e Scroll Reveal do React Bits para foco e leitura progre
 
 ## Português e inglês — 05/11/2026
 Controle segmentado discreto no canto superior da abertura, integrado ao carvão e prata. PT/EN têm estado selecionado, foco de teclado e nomes acessíveis completos. No mobile, reservar espaço acima da saudação centralizada. Tradução editorial completa, inclusive no prompt e mensagens de interação. A preferência persiste entre visitas; URLs com parâmetro de idioma permitem compartilhar cada versão.
+
+## Versão imersiva, 23/12/2026
+Substitui as direções anteriores de composição e movimento. O site inteiro é um percurso por uma única paisagem: entra pela tela do monitor ou do celular, atravessa o vale à noite, amanhece no contato e sai pela mesma tela. A linha sob o nome tem metade acesa, porque o portfólio marca a metade da graduação. Cada passagem reaproveita objetos: a capa do projeto vira imagem da parede, a ferramenta vira certificado. Cores só nos projetos, nas marcas e nas ferramentas.
